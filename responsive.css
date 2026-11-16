@@ -1,0 +1,47 @@
+/* 화면비가 달라져도 구성이 유지되도록 하는 공통 규칙.
+   16:9로 디자인된 장면(1 표지, 10–24)은 화면 안에 들어가는 16:9 상자를 기준으로 배치하고,
+   그 밖의 공간은 단어 배경이 채운다. 세로 화면에서는 그래픽 아래로 글을 재배치한다. */
+
+/* 1 표지: 10번 화면과 같은 상자·좌표를 쓴다 */
+.cover .poster{inset:auto;left:50%;top:50%;width:min(100vw,177.78svh);height:auto;aspect-ratio:16/9;transform:translate(-50%,-50%) scale(calc(1 + var(--zoom,0) * var(--zoom,0) * 3.4));transform-origin:56% 50%;container-type:inline-size;will-change:transform}
+.cover .intertitle{font-size:2.81cqw}
+
+/* 세로·정사각에 가까운 화면 */
+@media (max-aspect-ratio:1/1){
+  .cover .mast{left:6%;right:6%;top:5%;max-width:none;text-align:left;line-height:1.5}
+  .cover .credit{left:6%}
+
+  .life-canvas{width:100vw;top:40%}
+  .life-text{left:6%;width:84%}
+  .life-t15,.life-t18,.life-tnote,.life-t22{top:calc(100% + 28px)}
+  .life-t23{top:-42%}
+  .life-t24{top:25%}
+  .life-t24 .life-end{flex-wrap:wrap;gap:6px 10px;padding:0 6%}
+  .life-map{left:6%;top:-92%;width:16%;height:32%}
+  .life-map::after{display:none}
+  .life-mast{left:6%;right:6%;top:-88%;text-align:left;line-height:1.5}
+  .life-credit,.life .life-credit{left:6%;top:auto;bottom:-70%}
+  .life-prompt,.life[data-phase] .life-prompt{left:6%;right:6%;top:calc(100% + 18px);bottom:auto}
+  .life-steps{right:6px}
+  .life-steps button span{display:none}
+}
+@media (max-aspect-ratio:1/1) and (max-width:520px){
+  .life-t23{font-size:15px;line-height:1.8}
+  .life-score b{font-size:56px}
+}
+/* SVG 속 글자 최소 크기 (life.js가 --life-ts를 넘긴다) */
+.life-marks text{font-size:calc(24px * var(--life-ts,1))}
+.life-slice-label{font-size:calc(23px * min(var(--life-ts,1),2.4))}
+.life-words text{font-size:calc(30px * min(var(--life-ts,1),1.7))}
+.life-slice-label{font-size:calc(23px * min(var(--life-ts,1),1.9))}
+/* 맵 화면: 안내 문구는 막대가 없는 왼쪽 여백에 둔다 */
+.life[data-phase="map"] .life-prompt,.life[data-mode="map"][data-phase="11"] .life-prompt{left:3.96%;right:auto;top:50%;bottom:auto;transform:translateY(-50%);max-width:24%;line-height:1.5}
+@media (max-aspect-ratio:1/1){.life[data-phase="map"] .life-prompt{left:6%;max-width:88%;top:calc(100% + 18px);transform:none}}
+
+/* 본문(서술 문단)은 세리프, 굵기는 기존 유지 */
+.narrative .intro-copy,.narrative .story-coda,.narrative .story-aside,.life-t23,.life-scene p{font-family:"Noto Serif KR","Nanum Myeongjo",serif;letter-spacing:-.02em}
+/* 10번 화면 정렬: 제작 표기와 안내 문구는 타이포 아래(76%) 같은 기준선에, 좌우 여백은 상단 표기와 같은 4.9% */
+.life .life-credit{top:76%;bottom:auto;left:4.9%}
+.life[data-phase="10"] .life-prompt{top:76%;bottom:auto;right:4.9%;left:auto;max-width:26%;text-align:right;line-height:1.5}
+.life-mast{right:4.9%}
+@media (max-aspect-ratio:1/1){.life .life-credit{top:auto;bottom:-70%;left:6%}.life[data-phase="10"] .life-prompt{top:calc(100% + 18px);left:6%;right:6%;max-width:none;text-align:left}}

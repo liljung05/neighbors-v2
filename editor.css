@@ -1,0 +1,29 @@
+.story-editor,.story-editor-toggle{font:14px/1.45 system-ui,sans-serif;letter-spacing:normal;color:#171717;box-sizing:border-box}
+.story-editor[hidden],.story-editor-toggle[hidden],.story-editor-guides[hidden]{display:none!important}
+.story-editor{--editor-line:#cecdc8;position:fixed;z-index:10001;right:14px;bottom:14px;width:min(340px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;padding:16px;background:#f9f8f4;border:1px solid #191919;box-shadow:0 6px 30px #0002}
+.story-editor :is(input,button,select,textarea),.story-editor-toggle{font:inherit;color:inherit}
+.story-editor :is(button,select,input[type=number],textarea){border:1px solid var(--editor-line);border-radius:0;background:#fff}
+.story-editor button,.story-editor-toggle{cursor:pointer}
+.story-editor button{padding:5px 9px}.story-editor button:disabled{opacity:.32;cursor:default}
+.story-editor :focus-visible,.story-editor-toggle:focus-visible{outline:2px solid #1264cc;outline-offset:2px}
+.story-editor header,.story-editor footer,.story-editor-tabs,.story-guide-switch{display:flex;align-items:center;gap:7px}
+.story-editor header{justify-content:space-between;border-bottom:1px solid #171717;padding-bottom:8px}
+.story-editor header strong{font-size:19px}
+.story-guide-switch{margin:9px 0}
+.story-editor-tabs button[aria-pressed=true]{color:#fff;background:#191919}
+.story-editor-controls{display:grid;gap:8px;margin:12px 0}
+.story-editor-select,.story-editor-row{display:grid;align-items:center;gap:6px}
+.story-editor-select{grid-template-columns:48px 1fr}
+.story-editor-row{grid-template-columns:minmax(96px,1fr) minmax(0,110px) 34px}
+.story-editor-row:has(textarea){grid-template-columns:1fr 34px}
+.story-editor-row:has(textarea) label{grid-column:1/-1}
+.story-editor textarea{min-height:80px;resize:vertical;padding:5px}
+.story-editor input[type=number],.story-editor select{min-width:0;width:100%;padding:4px;box-sizing:border-box}
+.story-editor input[type=checkbox]{justify-self:start;accent-color:#111}
+.story-editor footer{border-top:1px solid #191919;flex-wrap:wrap;padding-top:10px}
+.story-editor output:not(:empty){display:block;margin-top:9px}
+.story-editor-toggle{position:fixed;z-index:9900;right:12px;bottom:12px;padding:4px 8px;font-size:11px;border:1px solid #777;background:#fff;color:#222}
+.story-editor-guides{position:fixed;inset:0 5%;z-index:9998;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(16,101,210,.4) 0 1px,transparent 1px calc(100% / 12));border-right:1px solid #1065d26b}
+.story-editor-selected{outline:2px dashed #1774c9!important;outline-offset:-2px}
+.story-editor-picking .scene,.story-editor-picking .scene *{cursor:crosshair!important}
+.story-editor-note{font-size:12px;line-height:1.5;color:#555;margin:8px 0 0}

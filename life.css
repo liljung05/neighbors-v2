@@ -1,0 +1,150 @@
+/* 10–24 탐색과 서사. 캔버스는 Figma 프레임(1920×1080)과 같은 16:9이며 1cqw = 19.2px(Figma 기준). */
+.life{--life-bg:0;--life-color:#9c9f57;--life-ms:var(--story-morph-ms,1100ms);--life-hover:var(--story-hover-ms,520ms);position:relative;min-height:0;height:auto;overflow:visible;background:none}
+.life-stage{position:sticky;top:0;height:100svh;overflow:hidden;background:rgb(calc((1 - var(--life-bg)) * 255) calc((1 - var(--life-bg)) * 255) calc((1 - var(--life-bg)) * 255));color:rgb(calc(var(--life-bg) * 255) calc(var(--life-bg) * 255) calc(var(--life-bg) * 255))}
+.life-paper{position:absolute;inset:0;background:#fff url('assets/paper.png') center / cover;transition:opacity var(--life-ms)}
+.life:not([data-phase="10"]):not([data-phase="11"]):not([data-phase="12"]) .life-paper,.life[data-mode="map"] .life-paper{opacity:0}
+.life-canvas{position:absolute;left:50%;top:50%;width:min(100vw,177.78svh);aspect-ratio:16/9;transform:translate(-50%,-50%);container-type:inline-size}
+.life-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif}
+
+/* 정신병자 타이포: 10에서는 온전, 11·12에서 위아래로 갈라지고, 13에서 맵 자리로 접혀 들어간다. */
+.life-poster{position:absolute;inset:0;pointer-events:none;transform-origin:8.4% 14.6%;transition:transform var(--life-ms) cubic-bezier(.6,0,.2,1),opacity var(--life-ms)}
+.life-poster .poster-half{position:absolute;inset:0;transition:transform var(--life-hover) cubic-bezier(.2,.7,.25,1)}
+.life-poster .above{clip-path:inset(0 0 49.4% 0)}.life-poster .below{clip-path:inset(50.6% 0 0 0)}
+.life-poster .glyph{position:absolute;object-fit:fill}
+.life-poster .intertitle{position:absolute;top:50.6%;transform:translateY(-50%);font-size:2.81cqw;font-weight:750;letter-spacing:-.066em;white-space:nowrap}
+.life-poster .poster-middle{position:absolute;inset:0;transition:opacity .3s}
+.life-spine{display:none}
+.life:is([data-phase="11"],[data-phase="12"]) .life-poster .above{transform:translateY(-17%)}
+.life:is([data-phase="11"],[data-phase="12"]) .life-poster .below{transform:translateY(17%)}
+.life:not([data-phase="10"]) .poster-middle{opacity:0}
+.life[data-phase="13"] .life-poster,.life[data-phase="14"] .life-poster{transform:scale(.09);opacity:0}
+.life[data-mode="map"] .life-poster{opacity:0;transition:none}
+
+/* 막대 */
+.life-rows path{fill:#000;cursor:pointer;outline:none;transition:fill .2s,opacity .25s}
+.life-rows path:hover{fill:#2a2a2a}
+.life-rows path:focus-visible{fill:#333;stroke:#3366ff;stroke-width:4px}
+.life:not([data-phase="10"]):not([data-phase="map"]) .life-rows{opacity:0;pointer-events:none}
+.life-echo{opacity:0;transition:transform var(--life-hover) cubic-bezier(.2,.7,.25,1),opacity .3s;pointer-events:none}
+.life:is([data-phase="11"],[data-phase="12"]) .life-echo{opacity:1}
+.life:is([data-phase="11"],[data-phase="12"]) .life-echo.up{transform:translate(0,-190px)}
+.life:is([data-phase="11"],[data-phase="12"]) .life-echo.down{transform:translate(0,190px)}
+.life[data-phase="13"] .life-echo{opacity:1;transform:var(--life-to-map);transition:transform var(--life-ms) cubic-bezier(.6,0,.2,1),opacity .4s calc(var(--life-ms) * .9)}
+.life[data-phase="14"] .life-echo{opacity:0;transform:var(--life-to-map);transition:opacity .4s}
+.life[data-mode="map"] .life-echo{display:none}
+.life-hero{outline:none;transition:fill var(--life-hover)}
+.life[data-phase="11"] .life-hero{cursor:pointer}
+.life:not([data-phase="11"]) .life-hero{pointer-events:none}
+.life-hero:focus-visible{outline:none}
+.life-wings rect{fill:rgba(128,128,128,.32)}
+.life-words text{font-size:30px;font-weight:700;letter-spacing:-.05em;pointer-events:none}
+.life-axis line{stroke:#9a9a9a;stroke-width:1.5}
+.life-axis text{fill:#5a5a5a;font-weight:400;dominant-baseline:hanging}
+.life-marks line,.life-marks path{stroke:#161616;stroke-width:1.6;fill:none}
+.life-marks text{fill:#161616;font-size:24px;font-weight:700;letter-spacing:-.03em}
+.life-slice-label{fill:#222;font-size:23px;font-weight:700;letter-spacing:-.03em}
+
+/* 맵 버튼 */
+.life-map{position:absolute;left:3.96%;top:6.1%;width:8.5%;height:16.85%;padding:0;border:0;background:none;color:inherit;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .45s}
+.life-map svg{width:100%;height:100%;fill:currentColor;display:block}
+.life:is([data-phase="13"],[data-phase="14"]) .life-map{pointer-events:auto}
+.life[data-phase="13"] .life-map{opacity:1;transition-delay:calc(var(--life-ms) * .85)}
+.life[data-phase="14"] .life-map{opacity:1}
+.life-map:hover{opacity:.7!important}
+.life-map:focus-visible{outline:3px solid #3366ff;outline-offset:6px}
+
+/* 텍스트 층 — 왼쪽 시작선은 축의 0(400/1920)과 같다. */
+.life-text{position:absolute;left:20.83%;width:58.33%;font-size:max(13px,1.15cqw);line-height:1.6;letter-spacing:-.03em;word-break:keep-all;text-wrap:pretty;visibility:hidden;opacity:0}
+.life-text p{margin:0}
+.life-lede{font-size:max(19px,2.15cqw);font-weight:700;letter-spacing:-.045em;line-height:1.35}
+.life-note{font-size:max(11px,.82cqw);line-height:1.65;color:#6b6b6b;max-width:44em;margin-top:2.2em!important}
+.life-t15{top:58%;color:#111}
+.life-facts{display:grid;grid-template-columns:1fr 1fr;margin:1.6em 0 0;border-top:1px solid #111}
+.life-facts div{padding-top:.8em}
+.life-facts dt{font-size:max(12px,.95cqw);color:#444;font-weight:500}
+.life-facts dd{margin:.1em 0 0;font-size:max(18px,2cqw);font-weight:700}
+.life-facts dd b{font-size:3.1em;letter-spacing:-.05em;line-height:1;margin-right:.08em;font-variant-numeric:tabular-nums}
+.life-t18{top:43%;color:#111}
+.life-sds{margin:1.4em 0 0;border-top:1px solid #111}
+.life-sds-row{display:grid;grid-template-columns:9em 1fr;align-items:center;padding:.55em 0;border-bottom:1px solid #cfcfcf}
+.life-sds-row dt{font-weight:500}
+.life-sds-row dd{margin:0;display:grid;grid-template-columns:1fr 3.4em;align-items:center;gap:1em}
+.life-sds-row i{display:block;height:.62em;background:linear-gradient(90deg,var(--life-color) calc(var(--v,0) * 100%),#e4e4e4 0)}
+.life-sds-row b{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.life-sds-row.is-max :is(dt,b){font-weight:800}
+.life-t22{top:38%;color:#f2f2ee}
+.life-score{margin-top:.25em!important;display:flex;align-items:baseline;gap:.35em}
+.life-score b{font-size:max(56px,7.4cqw);letter-spacing:-.06em;line-height:1;color:var(--life-color);filter:brightness(1.35)}
+.life-score span{font-size:max(18px,2cqw);color:#aaa}
+.life-scene{margin:1.5em 0 0;padding-left:1.1em;border-left:2px solid var(--life-color);max-width:32em}
+.life-scene p{font-size:max(16px,1.55cqw);line-height:1.72;font-weight:500}
+.life-scene footer{margin-top:.9em;font-size:max(11px,.78cqw);color:#8d8d8d}
+.life-tnote{top:52%;color:#111}
+.life-t23{top:31%;color:#ededea;font-size:max(15px,1.45cqw);line-height:1.9}
+.life-t23 p+p{margin-top:.9em}
+.life-t24{left:0;width:100%;top:42%;text-align:center;color:#f4f4f0}
+.life-end{display:flex;align-items:center;justify-content:center;gap:1.1cqw;font-size:max(18px,2.25cqw);font-weight:500;letter-spacing:-.03em}
+.life-end img{height:max(56px,7.6cqw);width:auto}
+.life-end span:first-child{margin-right:1cqw}.life-end span:last-child{margin-left:1cqw}
+.life-credits{margin-top:4.5cqw!important;font-size:max(11px,.8cqw);color:#8a8a8a}
+.life-hint{position:absolute;left:0;right:0;bottom:4%;margin:0;text-align:center;font-size:max(12px,.85cqw);color:#777;letter-spacing:.06em;visibility:hidden;opacity:0}
+.life-hint::after{content:"";display:block;width:1px;height:2.4cqw;margin:.6em auto 0;background:currentColor;animation:life-hint 1.6s ease-in-out infinite}
+@keyframes life-hint{0%,100%{transform:scaleY(.4);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}}
+.life-prompt{position:absolute;left:3.96%;bottom:3.5%;margin:0;font-size:max(12px,.85cqw);color:#444;background:#fffd;padding:.2em .4em}
+.life-prompt:empty{display:none}
+.life-track{height:0}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){.life *{transition-duration:0s!important;animation:none!important}}
+.life-focus-word{fill:#fff;font-size:150px;font-weight:900;letter-spacing:-.06em;opacity:0;pointer-events:none}
+.life-mast,.life-credit{position:absolute;margin:0;font-weight:750;letter-spacing:-.035em;font-size:max(9px,.86cqw);transition:opacity .4s}
+.life-mast{right:4.9%;top:3.3%;text-align:right}.life-mast span{font-size:.84em;letter-spacing:.12em;margin-right:.7em;font-weight:500}
+.life-credit{left:5.2%;bottom:4%;font-size:max(8px,.72cqw);letter-spacing:.12em;font-weight:500}
+.life:not([data-phase="10"]) :is(.life-mast,.life-credit),.life[data-mode="map"] :is(.life-mast,.life-credit){opacity:0}
+.life[data-phase="10"] .life-prompt{left:auto;right:4.9%}
+
+/* 장면 목차 */
+.life-steps{position:absolute;right:clamp(10px,1.6vw,28px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:70;opacity:0;pointer-events:none;transition:opacity .5s}
+.life[data-phase="14"] .life-steps{opacity:1;pointer-events:auto}
+.life-steps button{position:relative;width:22px;height:18px;padding:0;border:0;background:none;cursor:pointer;color:inherit}
+.life-steps button::before{content:"";position:absolute;right:4px;top:50%;width:8px;height:2px;background:currentColor;opacity:.35;transform:translateY(-50%);transition:width .35s var(--ease,ease),opacity .35s}
+.life-steps button[aria-current="step"]::before{width:18px;opacity:1}
+.life-steps button span{position:absolute;right:28px;top:50%;transform:translate(6px,-50%);white-space:nowrap;font:500 12px/1 "Noto Sans KR",sans-serif;letter-spacing:-.02em;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+.life-steps button:is(:hover,:focus-visible) span,.life-steps button[aria-current="step"] span{opacity:1;transform:translate(0,-50%)}
+.life-steps button[aria-current="step"]:not(:hover) span{opacity:.55}
+.life-steps button:hover::before{opacity:.8;width:14px}
+.life-steps button:focus-visible{outline:2px solid #3366ff;outline-offset:2px}
+/* 색 막대 위 단어는 커서 반대쪽으로 살짝 흐른다 */
+.life-words{transform:translate(calc(var(--cx,0) * -36px),calc(var(--cy,0) * -16px));transition:transform .5s var(--ease,ease)}
+.life[data-phase="11"] .life-hero{filter:drop-shadow(0 0 0 transparent)}
+.life[data-phase="11"] .life-hero:hover{filter:brightness(1.06)}
+/* 맵 버튼 안내 */
+.life-map::after{content:"다른 질환 고르기";position:absolute;left:100%;top:50%;transform:translate(4px,-50%);white-space:nowrap;font:500 max(11px,.75cqw)/1 "Noto Sans KR",sans-serif;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+.life-map:is(:hover,:focus-visible)::after{opacity:1;transform:translate(12px,-50%)}
+.life-map svg{transition:transform .35s var(--ease,ease)}
+.life-map:hover svg{transform:scale(1.06)}
+.life-map:hover{opacity:1!important}
+.life-peek{font-size:28px;font-weight:800;letter-spacing:-.04em;opacity:0;pointer-events:none;transition:opacity .2s;paint-order:stroke;stroke:#ffffff;stroke-width:8px}
+.life-rows path{transition:fill .25s,opacity .25s}
+.life:not([data-phase="10"]):not([data-phase="map"]) .life-peek{opacity:0!important}
+/* 11: 실제 막대가 갈라진다 (고정된 위아래 조각 대신) */
+.life-echo{display:none!important}
+.life-rows{transition:transform var(--life-ms) cubic-bezier(.6,0,.2,1),opacity .4s}
+.life-rows path{transition:fill .25s,opacity .25s,transform var(--life-hover) cubic-bezier(.2,.7,.25,1)}
+.life-rows path.is-selected{opacity:0!important;pointer-events:none}
+.life[data-phase="11"] .life-rows,.life[data-phase="12"] .life-rows,.life[data-phase="13"] .life-rows{opacity:1!important}
+.life[data-phase="11"] .life-rows{pointer-events:auto!important}
+.life:is([data-phase="12"],[data-phase="13"]) .life-rows{pointer-events:none!important}
+.life[data-phase="13"] .life-rows{transform:var(--life-to-map);opacity:0!important;transition:transform var(--life-ms) cubic-bezier(.6,0,.2,1),opacity .4s calc(var(--life-ms) * .9)}
+.life[data-phase="map"] .life-map{transition:none}
+
+/* 맵: 각 막대 뒤에 0–80세 전체 길이의 반투명 회색 띠 */
+.life-map-tracks rect{fill:rgba(128,128,128,.28)}
+.life-map-tracks{opacity:0;transition:opacity .5s .3s}
+.life[data-phase="map"] .life-map-tracks{opacity:1}
+.life[data-phase="map"] .life-peek{text-anchor:middle;font-size:calc(26px * min(var(--life-ts,1),2.2))}
+.life-rows{transform-origin:0 0}
+/* 10: 아직 아무 막대도 건드리지 않았을 때 아주 살짝 숨 쉬듯 깜빡여 눌러 보게 한다 */
+@keyframes life-breathe{0%,100%{opacity:1}50%{opacity:.62}}
+.life[data-phase="10"]:not(.has-peeked) .life-rows path{animation:life-breathe 2.2s ease-in-out infinite;animation-delay:calc(var(--r,0) * 70ms)}
+@media (prefers-reduced-motion:reduce){.life .life-rows path{animation:none!important}}
