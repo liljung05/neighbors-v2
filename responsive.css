@@ -45,3 +45,6 @@
 .life[data-phase="10"] .life-prompt{top:76%;bottom:auto;right:4.9%;left:auto;max-width:26%;text-align:right;line-height:1.5}
 .life-mast{right:4.9%}
 @media (max-aspect-ratio:1/1){.life .life-credit{top:auto;bottom:-70%;left:6%}.life[data-phase="10"] .life-prompt{top:calc(100% + 18px);left:6%;right:6%;max-width:none;text-align:left}}
+.life-score b{color:color-mix(in srgb,var(--life-color) 55%,#fff);filter:none}.life-scene{border-left-color:color-mix(in srgb,var(--life-color) 60%,#fff)}
+@media (min-aspect-ratio:1/1){.life-t23{top:50%;transform:translateY(-50%)}}
+.life-t24{top:50%;transform:translateY(-50%)}
