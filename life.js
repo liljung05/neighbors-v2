@@ -501,17 +501,30 @@
     section.style.setProperty('--life-color', d.color);
   }
   let ticking = false;
-  function onScroll() {
-    ticking = false;
-    if (phase !== '14' || !steps.length) return;
-    const p = clamp((scrollY - section.offsetTop) / innerHeight, 0, steps.length - 1);
+  // 스크롤 위치(target)를 따라 장면 진행도(shown)가 부드럽게 쫓아간다. 빠르게 스크롤하거나 스크롤바를 끌어도 장면이 건너뛰지 않는다.
+  let shownP = -1, targetP = 0, chasing = false;
+  function paintAt(p) {
     const k = Math.min(steps.length - 2, Math.floor(p)), local = p - k;
     const e = smooth(clamp((local - .28) / .62)); // 각 장면에서 잠시 머문 뒤 다음 장면으로 넘어간다.
     const a = steps[k], b = steps[k + 1], s = {};
     for (const key of Object.keys(a)) s[key] = lerp(a[key], b[key] ?? a[key], e);
     render(s);
     section.dataset.step = Math.round(p);
-    dots.forEach((b, i) => b.setAttribute('aria-current', i === Math.round(p) ? 'step' : 'false'));
+    dots.forEach((d, i) => d.setAttribute('aria-current', i === Math.round(p) ? 'step' : 'false'));
+  }
+  function chase() {
+    if (phase !== '14' || !steps.length) { chasing = false; return; }
+    const diff = targetP - shownP;
+    shownP = Math.abs(diff) < .002 || reduced() ? targetP : shownP + diff * .2;
+    paintAt(shownP);
+    if (shownP !== targetP) requestAnimationFrame(chase); else chasing = false;
+  }
+  function onScroll() {
+    ticking = false;
+    if (phase !== '14' || !steps.length) { shownP = -1; return; }
+    targetP = clamp((scrollY - section.offsetTop) / innerHeight, 0, steps.length - 1);
+    if (shownP < 0) shownP = targetP;
+    if (!chasing) { chasing = true; requestAnimationFrame(chase); }
   }
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener('resize', () => requestAnimationFrame(onScroll));
