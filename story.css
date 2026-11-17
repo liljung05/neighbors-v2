@@ -100,3 +100,4 @@
 .iso-group .iso-line{grid-template-columns:max-content 5.2em;justify-content:start}
 .iso-value{justify-self:end}
 @media (max-width:760px){.iso-line{grid-template-columns:max-content 4.6em}.iso-line .iso-label{grid-column:1/-1}}
+@media (max-width:760px){.iso{--icon:clamp(10px,3vw,16px)}.iso-row{flex-wrap:wrap}}
