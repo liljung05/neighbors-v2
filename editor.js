@@ -22,7 +22,9 @@
   const allFields = [...layoutFields, ...typeFields];
   const textTags = "h1,h2,h3,h4,p,figcaption,blockquote,small,strong,span,em,b,li";
   const autoTargets = "[data-edit],h1,h2,h3,h4,p,figure,figcaption,blockquote,img,.poster,.graph-host";
-  const clean = () => ({version: 1, actions: {}, elements: {}, data: {}});
+  const clean = () => ({version: 1, actions: {}, elements: {}, data: {}, grid: {}});
+  const GRID_DEFAULTS = { margin: 64, gutter: 24, columns: 12, row: 24, apply: false };
+  const gridFields = [["margin","마진 · 화면 가장자리 바깥 여백","px",0,240],["columns","컬럼 수","개",2,16],["gutter","거터 · 컬럼 사이 틈","px",0,120],["row","모듈 행 높이 · 기준선 간격","px",4,240]];
   const ORIGINAL = JSON.parse(JSON.stringify(window.NEIGHBORS_DATA || []));
   const dataFields = [["onset","첫 발병 나이","세",0,80],["delay","첫 도움까지","년",0,80],["sds0","SDS 일","점",0,10],["sds1","SDS 가정관리","점",0,10],["sds2","SDS 사회생활","점",0,10],["sds3","SDS 가까운 관계","점",0,10]];
   let prefs = clean();
@@ -57,6 +59,17 @@
   }
   window.getNeighborsData = mergedData;
   const dataModified = () => Object.keys(prefs.data).length > 0;
+  function getGrid() { return { ...GRID_DEFAULTS, ...prefs.grid }; }
+  // 그리드: 마진·컬럼·거터·모듈 행을 CSS 변수로 넘기고, '적용'을 켜면 본문·그래프 텍스트가 이 그리드에 맞춰 다시 앉는다.
+  function applyGrid() {
+    const g = getGrid();
+    root.style.setProperty("--grid-margin", g.margin + "px");
+    root.style.setProperty("--grid-gutter", g.gutter + "px");
+    root.style.setProperty("--grid-cols", g.columns);
+    root.style.setProperty("--grid-row", g.row + "px");
+    root.classList.toggle("grid-on", !!g.apply);
+    if (typeof drawGuide === "function") drawGuide();
+  }
   function applyData() { window.dispatchEvent(new CustomEvent("neighborsdatachange")); }
   window.getStorySettings = getActions;
   function applyActions() {
@@ -96,6 +109,8 @@
       if (safeNumber(data.actions[field], min, max)) result.actions[field] = data.actions[field];
     }
     if (typeof data.actions.motion === "boolean") result.actions.motion = data.actions.motion;
+    for (const [f, , , min, max] of gridFields) if (safeNumber(data.grid?.[f], min, max)) result.grid[f] = data.grid[f];
+    if (typeof data.grid?.apply === "boolean") result.grid.apply = data.grid.apply;
     for (const [id, raw] of Object.entries(data.data || {})) {
       const base = ORIGINAL.find(d => d.id === id);
       if (!base || !raw || typeof raw !== "object") continue;
@@ -145,6 +160,7 @@
   }
   for (const entry of entries) if (prefs.elements[entry.id]) applyEntry(entry);
   applyActions();
+  queueMicrotask(applyGrid);
 
   const panel = element("aside", undefined, "story-editor");
   panel.hidden = true;
@@ -163,6 +179,13 @@
   const guideLabel = element("label", undefined, "story-guide-switch");
   guideLabel.append(guide, document.createTextNode("레이아웃 가이드"));
   const overlay = element("div", undefined, "story-editor-guides");
+  function drawGuide() {
+    const g = getGrid();
+    overlay.replaceChildren();
+    const cols = element("div", undefined, "grid-guide-cols");
+    for (let i = 0; i < g.columns; i++) { const c = element("i"); c.dataset.n = i + 1; cols.append(c); }
+    overlay.append(element("div", "마진", "grid-guide-margin is-left"), element("div", "마진", "grid-guide-margin is-right"), cols, element("div", undefined, "grid-guide-rows"));
+  }
   overlay.setAttribute("aria-hidden","true");
   overlay.hidden = true;
   guide.onchange = () => {overlay.hidden = !guide.checked;};
@@ -173,7 +196,7 @@
   let tab = "elements";
   const tabButtons = new Map();
   let dataId = ORIGINAL[0]?.id;
-  for (const [value,label] of [["elements","요소"],["actions","인터랙션"],["data","데이터"]]) {
+  for (const [value,label] of [["elements","요소"],["actions","인터랙션"],["data","데이터"],["grid","그리드"]]) {
     const b = button(label, () => {tab = value; render();});
     tabButtons.set(value,b); tabBar.append(b);
   }
@@ -181,6 +204,10 @@
     try {localStorage.setItem(key,JSON.stringify(prefs));} catch {status.textContent = "브라우저 저장 공간을 쓸 수 없습니다. 파일로 보관하세요.";}
   }
   function changeVal(group, field, value) {
+    if (group === "grid") {
+      if (value === undefined) delete prefs.grid[field]; else prefs.grid[field] = value;
+      applyGrid(); save(); return;
+    }
     if (group === "data") {
       const patch = (prefs.data[dataId] ||= {});
       if (value === undefined) delete patch[field]; else patch[field] = value;
@@ -212,7 +239,7 @@
   let lineCount = 0;
   function field(group, spec, base) {
     const [name,label,unit,min,max] = spec;
-    const target = group === "actions" ? prefs.actions : group === "data" ? prefs.data[dataId] || {} : prefs.elements[selected.id] || {};
+    const target = group === "grid" ? prefs.grid : group === "actions" ? prefs.actions : group === "data" ? prefs.data[dataId] || {} : prefs.elements[selected.id] || {};
     const input = element("input"); input.type = "number"; input.min = min; input.max = max;
     input.step = name === "tracking" || name.startsWith("sds") ? "0.1" : "1"; input.value = target[name] ?? base ?? "";
     const rst = row(label + " (" + unit + ")",input,() => {changeVal(group,name,undefined); render();},target[name] === undefined);
@@ -237,6 +264,16 @@
   function render() {
     controls.replaceChildren();
     for (const [value,b] of tabButtons) b.setAttribute("aria-pressed", String(tab === value));
+    if (tab === "grid") {
+      const g = getGrid();
+      gridFields.forEach(spec => field("grid", spec, GRID_DEFAULTS[spec[0]]));
+      const ap = element("input"); ap.type = "checkbox"; ap.checked = !!g.apply;
+      const ra = row("이 그리드로 배치 적용", ap, () => { changeVal("grid","apply",undefined); render(); }, prefs.grid.apply === undefined);
+      ap.onchange = () => { changeVal("grid","apply",ap.checked); ra.disabled = false; };
+      controls.append(element("p", "적용을 켜면 본문 문단·그래프·결론이 마진 안쪽 컬럼에 맞춰 앉고, 컬럼 사이에는 거터만큼 띄운다. 10–24번 글은 3–10번째 컬럼(12열 기준)을 쓴다. 위의 '레이아웃 가이드'를 켜면 분홍 컬럼·마진·거터·모듈 행이 같은 값으로 그려진다.", "story-editor-note"));
+      controls.append(button("그리드 초기화", () => { prefs.grid = {}; applyGrid(); save(); render(); }));
+      return;
+    }
     if (tab === "data") {
       const base = ORIGINAL.find(d => d.id === dataId), patch = prefs.data[dataId] || {};
       select("질환", ORIGINAL.map(d => [d.id, d.name]), dataId, id => { dataId = id; render(); });
@@ -306,7 +343,7 @@
       const next = normalize(JSON.parse(await file.files[0].text()));
       const previous = prefs;prefs = next;
       for (const entry of entries) if (previous.elements[entry.id] || next.elements[entry.id]) applyEntry(entry);
-      applyActions();applyData();save();render();status.textContent = "설정을 불러왔습니다.";
+      applyActions();applyData();applyGrid();save();render();status.textContent = "설정을 불러왔습니다.";
     } catch {status.textContent = "이 사이트의 수정 설정 JSON 파일을 선택하세요.";}
     file.value = "";
   };
@@ -320,7 +357,7 @@
     if (!window.confirm("모든 장면의 편집 내용과 인터랙션 설정을 초기화할까요?")) return;
     const old = prefs; prefs = clean();
     for (const entry of entries) if (old.elements[entry.id]) applyEntry(entry);
-    applyActions();applyData();save();render();status.textContent = "전체 설정을 초기화했습니다.";
+    applyActions();applyData();applyGrid();save();render();status.textContent = "전체 설정을 초기화했습니다.";
   });
   footer.append(download,button("불러오기",() => file.click()),restore,file);
   panel.append(header,guideLabel,tabBar,controls,footer,status);

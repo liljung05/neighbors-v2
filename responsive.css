@@ -48,3 +48,17 @@
 .life-score b{color:color-mix(in srgb,var(--life-color) 55%,#fff);filter:none}.life-scene{border-left-color:color-mix(in srgb,var(--life-color) 60%,#fff)}
 @media (min-aspect-ratio:1/1){.life-t23{top:50%;transform:translateY(-50%)}}
 .life-t24{top:50%;transform:translateY(-50%)}
+
+/* 수정모드 '그리드' 적용 시: 마진·컬럼·거터·모듈 행에 맞춰 다시 앉힌다 */
+:root{--g-col:calc((100vw - 2 * var(--grid-margin) - (var(--grid-cols) - 1) * var(--grid-gutter)) / var(--grid-cols))}
+.grid-on .narrative .story-grid{width:auto;max-width:none;margin:0 var(--grid-margin);grid-template-columns:repeat(var(--grid-cols),minmax(0,1fr));column-gap:var(--grid-gutter)}
+.grid-on .narrative .intro-copy p,.grid-on .narrative .story-coda{line-height:calc(round(up, 1.6em, var(--grid-row)))}
+.grid-on .narrative .study,.grid-on .narrative .story-coda{margin-top:calc(var(--grid-row) * 3)}
+.grid-on .gaze .gaze-composition{width:calc(100vw - 2 * var(--grid-margin))}
+.grid-on .cover .mast,.grid-on .life .life-mast{right:var(--grid-margin);top:var(--grid-margin)}
+.grid-on .cover .credit,.grid-on .life .life-credit{left:var(--grid-margin)}
+.grid-on .life-steps{right:calc(var(--grid-margin) / 3)}
+/* 10–24번 글: 캔버스 기준 마진·컬럼으로 3–10번째 칸 */
+.grid-on .life-canvas{--c:calc((100cqw - 2 * var(--grid-margin) - (var(--grid-cols) - 1) * var(--grid-gutter)) / var(--grid-cols))}
+.grid-on .life-text:not(.life-t24){left:calc(var(--grid-margin) + 2 * (var(--c) + var(--grid-gutter)));width:calc(8 * var(--c) + 7 * var(--grid-gutter))}
+.grid-on .life-map{left:var(--grid-margin)}
