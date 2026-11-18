@@ -21,7 +21,7 @@
   ];
   const allFields = [...layoutFields, ...typeFields];
   const textTags = "h1,h2,h3,h4,p,figcaption,blockquote,small,strong,span,em,b,li";
-  const autoTargets = "[data-edit],h1,h2,h3,h4,p,figure,figcaption,blockquote,img,.poster,.graph-host";
+  const autoTargets = "[data-edit]"; // 이름 붙인 컴포넌트만 편집 대상으로 둔다
   const clean = () => ({version: 1, actions: {}, elements: {}, data: {}, grid: {}});
   const GRID_DEFAULTS = { margin: 64, gutter: 24, columns: 12, row: 24, apply: false };
   const gridFields = [["margin","마진 · 화면 가장자리 바깥 여백","px",0,240],["columns","컬럼 수","개",2,16],["gutter","거터 · 컬럼 사이 틈","px",0,120],["row","모듈 행 높이 · 기준선 간격","px",4,240]];
@@ -326,10 +326,12 @@
       const rst = row("문장",input,() => {changeVal("elements","text",undefined);render();}, vals.text === undefined);
       input.oninput = () => {changeVal("elements","text",input.value); rst.disabled = false;};
     }
+    controls.append(element("h4", "배치", "story-editor-group"));
     layoutFields.forEach(spec => field("elements",spec,["scale","opacity"].includes(spec[0]) ? 100 : 0));
     if (selected.textOK || selected.node.matches("h1,h2,h3,h4,p,figcaption,blockquote")) {
       const css = getComputedStyle(selected.node);
       const fs = parseFloat(css.fontSize) || 16;
+      controls.append(element("h4", "글자", "story-editor-group"));
       typeFields.forEach(spec => field("elements",spec,({fontSize: Math.round(fs),lineHeight: Math.round((parseFloat(css.lineHeight)||fs*1.2)/fs*100),tracking: Number(((parseFloat(css.letterSpacing)||0)/fs).toFixed(2))})[spec[0]]));
     }
     controls.append(button("이 요소 초기화",() => {delete prefs.elements[selected.id];applyEntry(selected);save();render();}));

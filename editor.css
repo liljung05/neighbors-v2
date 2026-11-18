@@ -35,3 +35,9 @@
 .story-editor-picking .scene,.story-editor-picking .scene *{cursor:crosshair!important}
 .story-editor-note{font-size:12px;line-height:1.5;color:#555;margin:8px 0 0}
 .story-editor-mdi{margin-left:auto;margin-right:8px;padding:4px 10px;border:1px solid #191919;background:#fff;cursor:pointer}.story-editor-mdi[aria-pressed="true"]{background:#191919;color:#fff}
+/* 컴포넌트 단위 편집: 선택한 컴포넌트는 이름표와 경계로 보인다 */
+.story-editor-selected{outline:2px solid #1774c9!important;outline-offset:4px}
+.story-editor-picking [data-edit]{outline:1px dashed rgba(23,116,201,.6);outline-offset:4px;cursor:crosshair}
+.story-editor-picking [data-edit]:hover{outline:2px solid #1774c9}
+.story-editor-group{margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--editor-line);font:700 12px/1 system-ui,sans-serif;letter-spacing:.04em;color:#555}
+.story-editor .story-editor-mdi[aria-pressed="true"]{background:#191919;color:#fff;border-color:#191919}
