@@ -111,6 +111,7 @@
     if (typeof data.actions.motion === "boolean") result.actions.motion = data.actions.motion;
     for (const [f, , , min, max] of gridFields) if (safeNumber(data.grid?.[f], min, max)) result.grid[f] = data.grid[f];
     if (typeof data.grid?.apply === "boolean") result.grid.apply = data.grid.apply;
+    if (typeof data.mdi === "boolean") result.mdi = data.mdi;
     for (const [id, raw] of Object.entries(data.data || {})) {
       const base = ORIGINAL.find(d => d.id === id);
       if (!base || !raw || typeof raw !== "object") continue;
@@ -173,7 +174,12 @@
   const header = element("header");
   const heading = element("strong", "수정모드");
   const close = button("닫기", () => show(false));
-  header.append(heading, close);
+  // 미디모드: 미디어디자인Ⅰ 규칙(그리드 12/8/4·타입 스케일·행폭·대비·8배수 간격)을 한 번에 적용한다.
+  const mdiBtn = button("미디모드", () => { prefs.mdi = !prefs.mdi; if (!prefs.mdi) delete prefs.mdi; applyMdi(); save(); });
+  mdiBtn.className = "story-editor-mdi";
+  function applyMdi() { root.classList.toggle("mdi-on", !!prefs.mdi); mdiBtn.setAttribute("aria-pressed", String(!!prefs.mdi)); mdiBtn.textContent = prefs.mdi ? "미디모드 켜짐" : "미디모드"; }
+  header.append(heading, mdiBtn, close);
+  applyMdi();
   const guide = element("input");
   guide.type = "checkbox";
   const guideLabel = element("label", undefined, "story-guide-switch");
@@ -343,7 +349,7 @@
       const next = normalize(JSON.parse(await file.files[0].text()));
       const previous = prefs;prefs = next;
       for (const entry of entries) if (previous.elements[entry.id] || next.elements[entry.id]) applyEntry(entry);
-      applyActions();applyData();applyGrid();save();render();status.textContent = "설정을 불러왔습니다.";
+      applyActions();applyData();applyGrid();applyMdi();save();render();status.textContent = "설정을 불러왔습니다.";
     } catch {status.textContent = "이 사이트의 수정 설정 JSON 파일을 선택하세요.";}
     file.value = "";
   };
@@ -357,7 +363,7 @@
     if (!window.confirm("모든 장면의 편집 내용과 인터랙션 설정을 초기화할까요?")) return;
     const old = prefs; prefs = clean();
     for (const entry of entries) if (old.elements[entry.id]) applyEntry(entry);
-    applyActions();applyData();applyGrid();save();render();status.textContent = "전체 설정을 초기화했습니다.";
+    applyActions();applyData();applyGrid();applyMdi();save();render();status.textContent = "전체 설정을 초기화했습니다.";
   });
   footer.append(download,button("불러오기",() => file.click()),restore,file);
   panel.append(header,guideLabel,tabBar,controls,footer,status);
