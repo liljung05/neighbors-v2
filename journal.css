@@ -179,3 +179,137 @@ li.is-open .jr-thread-detail{max-height:32em;opacity:1;padding:8px 0 24px}
 .voices-one{grid-column:3/11;grid-template-columns:1fr}
 .jr:not(.night) .voices cite,.jr:not(.night) .voices-note{color:#55554f}
 @media (max-width:760px){.voices-one{grid-column:1/-1}}
+
+/* ── 독자 참여: 단어 고르기 · 예상하고 확인하기 · 되돌려 주기 ── */
+.reader-pick{grid-column:4/12;margin:clamp(48px,8vh,96px) 0 0;padding:24px;border:1px solid #4a4a46}
+.reader-pick-q{margin:0 0 16px;font:700 clamp(18px,1.6vw,26px)/1.5 "Noto Sans KR",sans-serif;word-break:keep-all}
+.reader-pick .chips{display:flex;flex-wrap:wrap;gap:10px}
+.reader-pick .chip{all:unset;cursor:pointer;padding:10px 16px;border:1.5px solid #faf9f6;font:700 15px/1 "Noto Sans KR",sans-serif;transition:background .15s,color .15s,border-color .15s}
+.reader-pick .chip:hover{background:rgba(250,249,246,.12)}
+.reader-pick .chip[aria-pressed="true"]{background:#e0453a;border-color:#e0453a;color:#fff}
+.reader-pick .chip:focus-visible{outline:2px solid #faf9f6;outline-offset:3px}
+.reader-pick-note{margin:16px 0 0;font:500 13px/1.6 "Noto Sans KR",sans-serif;color:#b5b5ae;word-break:keep-all}
+.wf-row span.you{color:#e0453a!important;font-weight:700;opacity:1}
+
+.reader-mirror{grid-column:3/11;margin:0 0 clamp(56px,9vh,112px);padding:28px;border:1px solid #4a4a46}
+.reader-mirror .m-h{margin:0 0 12px;font:700 14px/1.5 "Noto Sans KR",sans-serif;color:#b5b5ae;letter-spacing:.04em}
+.m-words-wrap+.m-guess-wrap{margin-top:28px}
+.m-words{display:flex;flex-wrap:wrap;gap:12px}
+.m-words span{padding:8px 16px;border:2px solid #e0453a;color:#e0453a;font:900 clamp(18px,1.6vw,24px)/1 "Noto Sans KR",sans-serif;transform:rotate(var(--r));transition:opacity 1.2s ease,filter 1.2s ease}
+.m-guess{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.m-guess li{display:block;gap:12px;align-items:baseline;padding-bottom:10px;border-bottom:1px solid #333330;font:500 14px/1.5 "Noto Sans KR",sans-serif;color:#d7d7d0}
+.m-guess b{font:900 20px/1 "Noto Serif KR",serif;color:#faf9f6;transition:opacity 1.2s}
+.m-guess b.hot{color:#e0453a}
+.m-guess i{font-style:normal;color:#8a8a84}
+.m-note{margin:24px 0 0;font:500 15px/1.65 "Noto Serif KR",serif;color:#d7d7d0;word-break:keep-all}
+.reader-mirror.is-fading .m-words span{opacity:.15;filter:blur(1.5px)}
+.reader-mirror.is-fading .m-guess b:not(.hot){opacity:.25}
+@media (max-width:760px){
+  .reader-pick,.reader-mirror{grid-column:1/-1;padding:18px}
+}
+
+/* ── 4b · 같은 생각 여섯 번 ── */
+.jr-tally .jr-people{display:grid;gap:2px;margin:0 0 20px}
+.jr-think{display:grid;grid-template-columns:minmax(7em,9em) 1fr;gap:16px;align-items:baseline;margin:0;opacity:0;transform:translateX(-18px);transition:opacity .5s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i) * 140ms)}
+.jr-tally.jr-in .jr-think{opacity:1;transform:none}
+.jr-think span{font:500 13px/1.4 "Noto Sans KR",sans-serif;color:var(--jr-muted);text-align:right}
+.jr-think b{font:900 clamp(26px,3.4vw,56px)/1.3 "Noto Sans KR",sans-serif;letter-spacing:-.04em;color:var(--jr-hot)}
+.jr-think:nth-child(2) b{opacity:.9}.jr-think:nth-child(3) b{opacity:.8}.jr-think:nth-child(4) b{opacity:.7}.jr-think:nth-child(5) b{opacity:.6}.jr-think:nth-child(6) b{opacity:.5}
+.jr-think.other b{color:var(--ink,#111);font-weight:500;opacity:1;font-size:clamp(20px,2.2vw,34px)}
+.jr.night .jr-think.other b{color:#b5b5ae}
+
+/* ── 26 · 일곱 갈래 길 ── */
+.jr-route{grid-column:1/-1;margin:0}
+.jr-route-pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.jr-route-pick button{all:unset;cursor:pointer;padding:8px 12px;border:1px solid #6a6a64;font:700 13px/1 "Noto Sans KR",sans-serif;color:#d7d7d0}
+.jr-route-pick button[aria-pressed="true"],.jr-route-pick button:hover{background:#faf9f6;color:#111;border-color:#faf9f6}
+.jr-route-pick button:focus-visible{outline:2px solid #faf9f6;outline-offset:3px}
+.jr-route-svg{display:block;width:100%;height:auto;overflow:visible;font-family:"Noto Sans KR",sans-serif}
+.jr-route .door rect{fill:none;stroke:#faf9f6;stroke-width:2.5}
+.jr-route .door circle{fill:#faf9f6}
+.jr-route .door text{font-size:18px;font-weight:700;fill:#faf9f6}
+.rt-name{font-size:19px;font-weight:700;fill:#d7d7d0;cursor:pointer}
+.rt-path{fill:none;stroke:#faf9f6;stroke-width:1.8;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.4s cubic-bezier(.4,0,.2,1) calc(var(--i) * 180ms),opacity .25s,stroke-width .25s}
+.rt-hand{fill:none;stroke:#e0453a;stroke-width:2.2;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s ease calc(var(--i) * 180ms + 2s),opacity .25s}
+.rt-helper{font-size:15px;font-weight:700;fill:#e0453a;opacity:0;transition:opacity .5s calc(var(--i) * 180ms + 2.6s)}
+.rt-helper.alone{fill:#b5b5ae}
+.rt-hit{fill:none;stroke:transparent;stroke-width:22;cursor:pointer}
+.jr-route.jr-in .rt-path,.jr-route.jr-in .rt-hand{stroke-dashoffset:0}
+.jr-route.jr-in .rt-helper{opacity:1}
+.jr-route.has-on .rt:not(.on) :is(.rt-path,.rt-hand,.rt-helper,.rt-name){opacity:.18}
+.jr-route .rt.on .rt-path{stroke-width:3}
+.jr-route .rt:hover .rt-path{stroke-width:2.8}
+.jr-route-detail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:16px 0 0;min-height:7em}
+.jr-route-detail div{border-top:2px solid #faf9f6;padding-top:8px}
+.jr-route-detail div:nth-child(2){border-color:#e0453a}
+.jr-route-detail dt{font:700 12px/1.5 "Noto Sans KR",sans-serif;letter-spacing:.08em;color:#b5b5ae;margin-bottom:4px}
+.jr-route-detail dd{margin:0;font:400 clamp(14px,1.05vw,17px)/1.6 "Noto Serif KR",serif;word-break:keep-all;color:#ededea}
+.jr-route-note{margin:16px 0 0;font:500 12px/1.6 "Noto Sans KR",sans-serif;color:#b5b5ae;word-break:keep-all}
+@media (max-width:760px){
+  .jr-route-detail{grid-template-columns:1fr;gap:12px}
+  .rt-name{font-size:28px}.rt-helper{font-size:24px}.jr-route .door text{font-size:26px}
+  .jr-think{grid-template-columns:1fr;gap:0}.jr-think span{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){.rt-path,.rt-hand{stroke-dashoffset:0}.rt-helper{opacity:1}}
+
+/* ── 앞단 장면(scenes.js) ── */
+.sc{position:relative;margin:8px 0 0}
+.sc-cv{display:block;width:100%;touch-action:pan-y;cursor:crosshair}
+.sc-cap{margin:0 0 14px;font:700 clamp(15px,1.25vw,20px)/1.55 "Noto Sans KR",sans-serif;color:#d7d7d0;word-break:keep-all;max-width:34em}
+.sc-cap b{color:#e0453a}
+.sc-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.sc-tabs button,.sc-btn{all:unset;cursor:pointer;padding:9px 13px;border:1px solid #6a6a64;font:700 13px/1.2 "Noto Sans KR",sans-serif;color:#d7d7d0}
+.sc-tabs button[aria-pressed="true"],.sc-tabs button:hover,.sc-btn:hover{background:#faf9f6;color:#111;border-color:#faf9f6}
+.sc-tabs button:focus-visible,.sc-btn:focus-visible{outline:2px solid #faf9f6;outline-offset:3px}
+.sc-btn{margin-top:14px}
+.sc[data-scene="spotlight"] .sc-cap{color:var(--ink,#111)}
+.jr:not(.night) .sc-cap{color:#2a2a27}
+.sc-posters{display:grid;grid-template-columns:.8fr .8fr 1.1fr;gap:clamp(10px,2vw,28px);align-items:end}
+.sc-poster{position:relative;touch-action:none;cursor:grab;box-shadow:0 10px 30px rgba(0,0,0,.45);transform:rotate(-1.2deg)}
+.sc-poster:nth-child(2){transform:rotate(1deg)}
+.sc-poster.hot{transform:rotate(-.4deg)}
+.sc-poster canvas{position:absolute;inset:0;width:100%;display:block}
+.sc-poster .over{transition:opacity .5s}
+.sc-poster.is-open .over{opacity:0;pointer-events:none}
+.sc-hold{user-select:none;-webkit-user-select:none}
+@media (max-width:760px){.sc-posters{grid-template-columns:1fr 1fr;}.sc-poster.hot{grid-column:1/-1;width:72%;justify-self:center}}
+
+.m-guess li span{font:500 clamp(15px,1.2vw,18px)/1.6 "Noto Serif KR",serif;color:#ededea}
+.m-guess li::before{content:"— ";color:#e0453a}
+
+/* 25 · ‘그냥’만 남는다 */
+.jr-bands .jr-say{transition:color .9s ease}
+.jr-bands mark{display:inline-block;transition:transform .9s cubic-bezier(.2,.7,.2,1),background .4s}
+.jr-bands.is-gnyang .jr-say{color:transparent}
+.jr-bands.is-gnyang .jr-say::before{transform:scaleX(0)!important}
+.jr-bands.is-gnyang mark{transform:scale(1.35);transform-origin:left center}
+.jr-bands.is-gnyang .jr-who{opacity:.5}
+
+/* 실사 장면 보조 */
+[data-edit="탓 · 그래프"] .fraction{display:none}
+.sc-note{margin:10px 0 0;font:500 12px/1.6 "Noto Sans KR",sans-serif;color:#b5b5ae;word-break:keep-all;max-width:40em}
+.sound-toggle{position:fixed;right:16px;bottom:16px;z-index:80;padding:8px 12px;border:1px solid #6a6a64;background:rgba(11,11,10,.8);color:#e9e7e1;font:700 12px/1 "Noto Sans KR",sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+.sound-toggle[aria-pressed="false"]{color:#8a8a84}
+.sound-toggle:focus-visible{outline:2px solid #faf9f6;outline-offset:3px}
+
+.jr-tally{grid-column:2/13}
+@media (max-width:760px){.jr-tally{grid-column:1/-1}}
+
+/* ── 편집 정리: 본문은 언제나 또렷하게, 간격은 한 체계로(8의 배수) ── */
+:root{--gap-xl:128px;--gap-l:96px;--gap-m:48px;--gap-s:24px}
+@media (max-width:760px){:root{--gap-xl:80px;--gap-l:64px;--gap-m:32px;--gap-s:16px}}
+/* 3번 도입: 스크롤로 흐려졌다 밝아지는 효과를 없애고 고정(sticky)을 푼다 — 내용이 늘어 타이밍이 깨졌다 */
+.intro .story-grid{position:static;min-height:0;padding:0}
+.intro .intro-copy p{opacity:1!important;transform:none!important}
+.narrative .intro-copy{padding-top:var(--gap-l)}
+.intro-copy p{margin:0 0 1.15em}
+.intro-copy p:last-child{margin:0}
+/* 블록 사이 간격 */
+.evidence .study,.narrative .story-coda,.voices,.reader-pick,.voices-people,.jr-tally,.jr-quotes{margin-top:var(--gap-l)}
+.voices-method{margin-top:var(--gap-s)}
+.jr-q{margin-bottom:var(--gap-m)}
+.jr .jr-kicker{margin-bottom:var(--gap-s)}
+.voices blockquote p{margin-bottom:12px}
+/* 배경 단어는 본문을 가리지 않을 만큼만 */
+.wf-base{opacity:calc(.4 - var(--night) * .2)!important}
+@media (hover:none){.wf-base{opacity:calc(.5 - var(--night) * .22)!important}}

@@ -25,7 +25,8 @@
   field.setAttribute('aria-hidden', 'true');
   const layers = ['wf-base', 'wf-lit'].map(c => { const l = document.createElement('div'); l.className = 'wf-layer ' + c; field.append(l); return l; });
   document.body.prepend(field);
-  let rows = [];
+  let rows = [], YOU = [];
+  window.neighborsField = { setWords(list) { YOU = list.slice(0, 8); buildField(); requestAnimationFrame(() => update()); } };
   function buildField() {
     const count = Math.ceil(innerHeight / Math.max(34, innerHeight * 0.083)) + 1;
     rows = [];
@@ -34,7 +35,10 @@
       const seq = [];
       const order = WORDS.map((w, k) => [Math.sin((k + 1) * 91.7 + r * 13.37) * 1e4 % 1, w]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
       for (let k = 0; k < 22; k++) seq.push(order[k % order.length]);
-      const html = seq.map((w, k) => `<span style="--gap:${2.2 + ((r * 3 + k * 5) % 4) * 0.9}em">${w}</span>`).join('');
+      // 독자가 고른 단어를 비하 단어들 사이에 섞는다(줄마다 두 군데)
+      const you = new Set();
+      if (YOU.length) [3 + (r % 4), 12 + (r % 5)].forEach((pos, j) => { seq[pos] = YOU[(r + j) % YOU.length]; you.add(pos); });
+      const html = seq.map((w, k) => `<span${you.has(k) ? ' class="you"' : ''} style="--gap:${2.2 + ((r * 3 + k * 5) % 4) * 0.9}em">${w}</span>`).join('');
       const speed = (0.05 + ((r * 37) % 9) / 70) * (r % 2 ? -1 : 1);
       const els = layers.map(l => {
         const row = document.createElement('div');
