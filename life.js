@@ -158,9 +158,7 @@
     } else {
       out.push({ ...t15, marks: 0, cy: 300, axY: 376, tnote: 1 });
     }
-    const last = out[out.length - 1];
-    out.push({ ...last, shapeOp: 0, wingOp: 0, axOp: 0, bg: 1, t18: 0, t22: 0, t15: 0, tnote: 0, t23: 1 },
-      { ...last, shapeOp: 0, wingOp: 0, axOp: 0, bg: 1, t18: 0, t22: 0, t15: 0, tnote: 0, t24: 1 });
+    // 23·24(마무리·엔딩)는 취재 장면 뒤, 페이지 끝의 섹션으로 옮겼다.
     return out.map(s => ({ ...BASE, t15: 0, t18: 0, t22: 0, t23: 0, t24: 0, tnote: 0, hint: 0, ...s }));
   }
 
@@ -497,6 +495,8 @@
       set('[data-life="focus-domain"]', DOMAINS[f]);
       set('[data-life="focus-value"]', d.sds[f].toFixed(1));
       set('[data-life="scene"]', d.scene || '');
+      set('[data-life="voice"]', d.voice || '');
+      section.classList.toggle('has-voice', !!d.voice);
     }
     section.style.setProperty('--life-color', d.color);
   }
