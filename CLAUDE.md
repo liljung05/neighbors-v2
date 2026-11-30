@@ -1,6 +1,6 @@
 # neighbors-site 작업 지침
 
-인터랙티브 저널 「정신병자 · 우리가 미워하는 우리의 이웃들」(대학 과제). 배포: https://neighbors-site.vercel.app (Vercel, main 기준).
+인터랙티브 저널 「정신병자 · 우리가 미워하는 우리의 이웃들」(대학 과제). 배포: v2는 저장소 liljung05/neighbors-v2 → https://neighbors-v2.vercel.app (Vercel 프로젝트 neighbors-v2, main 기준). 예전 판은 neighbors-site 저장소·https://neighbors-site.vercel.app 그대로 둔다.
 3D 인터랙션 버전은 별도 작업이며 이 저장소 범위가 아니다.
 
 ## 먼저 읽을 것
@@ -16,7 +16,7 @@
 - 데이터(발병·지연 중앙값, SDS)는 왜곡·추정 금지. 첫 도움 이후 회복은 그리지 않는다.
 - 인터뷰는 가공하지 않은 원문으로. 추상적인 AI 어투 금지, 누가/무엇을/몇 개로 쓴다.
 - 제목은 지금 바꾸지 않는다.
-- 작업은 브랜치(현재 `storyline-v2`)에서. main 머지 = 배포이므로 사용자 확인 후에만.
+- 작업은 브랜치에서. neighbors-v2의 main = 배포이므로 main 반영은 사용자 확인 후에만.
 - 답변은 짧게, 한국어로.
 
 ## 현재 상태 (2026-11-30)
