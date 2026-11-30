@@ -114,7 +114,7 @@
 
   /* 등장 */
   $$('.voices-people li').forEach((li, i) => li.style.setProperty('--i', i));
-  const targets = $$('.voices-people, .voices, .jr-bands, .jr-tally, .jr-quotes, .jr-route, .jr-pull, .jr-final, .jr-echo, .jr-lead, .jr-method');
+  const targets = $$('.v2-quotes li, .voices-people, .voices, .jr-bands, .jr-tally, .jr-quotes, .jr-route, .jr-pull, .jr-final, .jr-echo, .jr-lead, .jr-method');
   if (!('IntersectionObserver' in window)) { targets.forEach(t => t.classList.add('jr-in')); return; }
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('jr-in'); io.unobserve(e.target); } }), { threshold: .25 });
   targets.forEach(t => io.observe(t));

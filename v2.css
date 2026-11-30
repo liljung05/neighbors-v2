@@ -1,0 +1,49 @@
+/* 구성안 v2 · 1부(나)·2부(발견) 장면. 간격은 journal.css의 --gap-* 체계를 쓴다. */
+.v2-kicker{grid-column:1/-1;margin:0 0 var(--gap-s);font:700 clamp(15px,1.25vw,22px)/1.5 "Noto Sans KR",sans-serif;letter-spacing:-.01em;color:#55554f}
+.night .v2-kicker{color:#b5b5ae}
+.narrative .v2-head{grid-column:1/-1;margin:0;font:800 clamp(32px,4.4vw,88px)/1.25 "Noto Sans KR",sans-serif;letter-spacing:-.05em;text-wrap:balance}
+.v2-lead{grid-column:4/11;margin:var(--gap-m) 0 0;font:600 clamp(17px,1.6vw,28px)/1.6 "Noto Serif KR",serif}
+
+/* 1 · 나 */
+.v2-me .story-grid{align-content:center;min-height:calc(100svh - 2 * clamp(52px,9vw,136px))}
+
+/* 3 · 독자의 답(하나만) */
+.v2-ask{display:grid;align-content:center}
+.v2-ask .reader-pick{grid-column:3/11;margin:0;padding:clamp(24px,3vw,48px)}
+.v2-ask .reader-pick-q{margin:0 0 var(--gap-m);font:800 clamp(26px,3vw,56px)/1.3 "Noto Sans KR",sans-serif;letter-spacing:-.04em}
+.v2-ask .reader-pick .chip{padding:14px 20px;font-size:clamp(15px,1.15vw,19px)}
+
+/* 4 · 일반인 세 명 — 배경 없이 원문만 크게, 한 사람씩 */
+.scene.v2-public{background:#fff}
+.v2-quotes{grid-column:1/-1;list-style:none;margin:0;padding:0;display:grid;gap:clamp(96px,22vh,240px)}
+.v2-quotes li{min-height:60svh;display:grid;align-content:center}
+.v2-quotes li:nth-child(1){padding-right:16%}
+.v2-quotes li:nth-child(2){padding-left:24%}
+.v2-quotes li:nth-child(3){padding-right:8%}
+.v2-quotes blockquote{margin:0}
+.v2-quotes p{margin:0;font:600 clamp(24px,2.7vw,52px)/1.5 "Noto Serif KR",serif;letter-spacing:-.03em;text-wrap:pretty}
+.v2-quotes p::before{content:"“"}.v2-quotes p::after{content:"”"}
+.v2-quotes b{font-weight:700;box-shadow:inset 0 -.32em #f3c3bd}
+.v2-quotes cite{display:block;margin-top:var(--gap-s);font:700 clamp(14px,1.1vw,18px)/1.4 "Noto Sans KR",sans-serif;font-style:normal;letter-spacing:.06em;color:#55554f}
+.v2-quotes li{opacity:.12;translate:0 24px;transition:opacity .7s ease,translate .8s cubic-bezier(.2,.7,.2,1)}
+.v2-quotes li.jr-in{opacity:1;translate:0 0}
+
+/* 5 · 그런데 */
+.v2-but{grid-column:3/12;list-style:none;margin:var(--gap-l) 0 0;padding:0;display:grid;gap:var(--gap-s);font:600 clamp(20px,2vw,38px)/1.5 "Noto Serif KR",serif;letter-spacing:-.03em}
+.v2-but li{padding-top:var(--gap-s);border-top:1px solid #b9b8b1}
+.v2-but b{color:#c2352b;font-weight:700}
+
+/* 6 · 당사자 일곱 명 */
+.v2-meet .voices-people{grid-column:1/-1}
+
+@media (max-width:760px){
+  .v2-ask .reader-pick,.v2-lead,.v2-but{grid-column:1/-1}
+  .v2-quotes li:nth-child(n){padding:0}
+  .v2-quotes li{min-height:50svh}
+}
+@media (prefers-reduced-motion:reduce){.v2-quotes li{opacity:1;translate:none;transition:none}}
+
+/* 배경 단어: 원문을 읽는 장면에서는 비우고(일반인), 글 장면에서는 낮춘다 */
+.wordfield{transition:opacity .6s ease}
+html[data-v2-bg="dim"] .wordfield{opacity:.35}
+html[data-v2-bg="off"] .wordfield{opacity:0}

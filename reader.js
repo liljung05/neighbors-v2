@@ -11,9 +11,17 @@
   /* ── 1. 단어 고르기 ── */
   const pick = $('.reader-pick');
   if (pick) {
+    const one = pick.hasAttribute('data-one');
     $$('.chip', pick).forEach(c => c.addEventListener('click', () => {
       const on = c.getAttribute('aria-pressed') !== 'true';
+      if (one) $$('.chip', pick).forEach(x => x.setAttribute('aria-pressed', 'false'));
       c.setAttribute('aria-pressed', String(on));
+      if (one) {
+        state.words = on ? [c.textContent.trim()] : [];
+        const n = $('.reader-pick-note', pick);
+        if (n) n.textContent = on ? `“${state.words[0]}”. 이 답은 마지막에 다시 보여 준다. 저장하거나 보내지 않는다.` : '고른 답은 마지막에 다시 보여 준다. 저장하거나 보내지 않는다.';
+        renderMirror(); return;
+      }
       state.words = $$('.chip[aria-pressed="true"]', pick).map(x => x.textContent.trim());
       window.neighborsField?.setWords(state.words);
       if (on) window.neighborsSound?.play('whisper', { vol: .5, rate: .85 });
