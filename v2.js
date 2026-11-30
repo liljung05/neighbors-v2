@@ -1,7 +1,7 @@
 /* 구성안 v2 · 화면 가운데 장면에 따라 배경 단어의 세기를 정한다 */
 (() => {
   'use strict';
-  const MAP = [['.v2-public', 'off'], ['.hy-dep', 'off'], ['.hy-ied', 'off'], ['.hy-army', 'off'], ['.hy-jb', 'dim'], ['.hy-adhd', 'dim'], ['.v2-hyintro', 'dim'], ['.v2-me', 'dim'], ['.v2-turn', 'dim']];
+  const MAP = [['.tube-track', 'off'], ['.v2-public', 'off'], ['.hy-dep', 'off'], ['.hy-ied', 'off'], ['.hy-army', 'off'], ['.hy-jb', 'dim'], ['.hy-adhd', 'dim'], ['.v2-hyintro', 'dim'], ['.v2-me', 'dim'], ['.v2-turn', 'dim']];
   const secs = MAP.map(([s, v]) => [document.querySelector(s), v]).filter(([e]) => e);
   if (!secs.length) return;
   const root = document.documentElement;

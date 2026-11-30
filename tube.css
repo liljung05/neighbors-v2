@@ -1,0 +1,9 @@
+/* 가설 장면 무대 — tube.js */
+.tube-track{position:relative;height:calc(var(--len,500) * 1vh);height:calc(var(--len,500) * 1svh);background:#000;margin:var(--gap-l,48px) 0;grid-column:1/-1}
+.tube-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#000}
+.tube-crt{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tube-crt.is-2d{image-rendering:pixelated}
+.tube-script{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.tube-hint{position:absolute;left:50%;bottom:4svh;translate:-50% 0;margin:0;font:600 12px/1 "Noto Sans KR",sans-serif;letter-spacing:.14em;color:#77746d;pointer-events:none;z-index:1}
+.hy-dep .dep-body{padding-top:16svh}
+.hy-army .tube-track{margin-top:var(--gap-l,48px)}
