@@ -15,3 +15,11 @@
   addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(run); } }, { passive: true });
   addEventListener('resize', run); run();
 })();
+/* 일반인 세 명 · 한 사람씩 들어온다 */
+(() => {
+  const items = document.querySelectorAll('.v2-quotes li');
+  if (!items.length) return;
+  if (!('IntersectionObserver' in window)) { items.forEach(i => i.classList.add('jr-in')); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('jr-in'); io.unobserve(e.target); } }), { threshold: .25 });
+  items.forEach(i => io.observe(i));
+})();
