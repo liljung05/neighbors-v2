@@ -241,6 +241,7 @@ void main(){
 
   /* 가설 1 · ‘정병’이 ‘정신병자’가 되는 순간 */
   SC.jb = {
+    stops: [.13, .28, .48, .64, .95],
     cues: [[.3, () => { SFX.glitch(); spike(.8); }], [.35, () => { SFX.glitch(); spike(.9); }], [.39, () => { SFX.glitch(); spike(1); }], [.42, () => { SFX.thump(); SFX.sting(); spike(1.6); }], [.74, () => { SFX.blip(); spike(1.2); }]],
     draw(el, p, t, f) {
       clear('#050505');
@@ -311,6 +312,7 @@ void main(){
 
   /* 가설 2 · ADHD — 서른 날, 잊힌 캐리어 */
   SC.cal = {
+    stops: [.05, .08, .45, .93],
     last: 0,
     cues: [[.86, () => { SFX.thump(1.1); SFX.glitch(); spike(1.5); }]],
     draw(el, p, t, f) {
@@ -352,25 +354,29 @@ void main(){
 
   /* 가설 3 · 우울 — 꺼지는 화면, 만나는 동안의 빛, 헤어진 뒤의 어둠, 가운데서 멀어질수록 흩어지는 글 */
   SC.dep = {
-    cues: [[.02, () => SFX.off()], [.13, () => window.neighborsSound?.play?.('murmur', { vol: .18 })], [.44, () => { SFX.off(); }], [.62, () => SFX.beat(.7)], [.72, () => SFX.beat(.6)], [.82, () => SFX.beat(.7)], [.92, () => SFX.beat(.5)]],
+    stops: [.01, .3, .555, ...[0, 1, 2, 3, 4].map(i => .6 + .37 * (i + .5) / 5)],
+    cues: [[.02, () => SFX.off()], [.13, () => window.neighborsSound?.play?.('murmur', { vol: .18 })], [.44, () => { SFX.off(); }]],
     lay: null,
-    layout(el) { /* 흩어질 글을 한 줄기로 배치(한 번 계산) */
+    layout(el) { /* 한 문장씩 가운데 모이는 자리(한 번 계산) */
       const key = W + 'x' + H + script(el).map(n => n.textContent).join('|');
       if (this.lay && this.lay.key === key) return this.lay;
-      const nar = narrow(), maxW = nar ? W * .84 : W * .56, sz = nar ? 5.6 * U : 3.7 * U, cs = nar ? 3.4 * U : 2.3 * U;
-      const chars = []; let y = 0, seed = 1;
-      pick(el, 's').forEach(n => {
+      const nar = narrow(), maxW = nar ? W * .84 : W * .6, sz = nar ? 5.8 * U : 4.2 * U, cs = nar ? 3.4 * U : 2.4 * U;
+      let seed = 1; const R = () => hash(seed++);
+      const groups = pick(el, 's').map(n => {
+        const chars = []; let y = 0;
         font(sz, 600, SERIF);
         wrap(lines(n), maxW).forEach(L => {
           font(sz, 600, SERIF); let x = W / 2 - g.measureText(L).width / 2;
-          [...L].forEach(ch => { const w = g.measureText(ch).width; chars.push({ ch, x: x + w / 2, y, sz, c: INK, r1: hash(seed++), r2: hash(seed++), r3: hash(seed++) }); x += w; });
+          [...L].forEach(ch => { const w = g.measureText(ch).width; chars.push({ ch, x: x + w / 2, y, sz, c: INK, r1: R(), r2: R(), r3: R(), r4: R(), r5: R() }); x += w; });
           y += sz * 1.65;
         });
-        const cite = n.dataset.cite; if (cite) { font(cs, 600); const w0 = g.measureText(cite).width; let x = W / 2 - w0 / 2; [...cite].forEach(ch => { const w = g.measureText(ch).width; chars.push({ ch, x: x + w / 2, y: y + cs * .3, sz: cs, w: 600, fam: SANS, c: '#8f8c84', r1: hash(seed++), r2: hash(seed++), r3: hash(seed++) }); x += w; }); y += cs * 1.6; }
-        y += H * .42;
+        const cite = n.dataset.cite; if (cite) { y += cs * .4; font(cs, 600); const w0 = g.measureText(cite).width; let x = W / 2 - w0 / 2; [...cite].forEach(ch => { const w = g.measureText(ch).width; chars.push({ ch, x: x + w / 2, y, sz: cs, w: 600, fam: SANS, c: '#9a978f', r1: R(), r2: R(), r3: R(), r4: R(), r5: R() }); x += w; }); y += cs; }
+        const mid = (y - sz * 1.65 + sz) / 2; chars.forEach(c => { c.y -= mid; });
+        return chars;
       });
-      return (this.lay = { key, chars, h: y });
+      return (this.lay = { key, groups });
     },
+    snapI: -1,
     draw(el, p, t, f) {
       const cx = W / 2, cy = H / 2, nar = narrow();
       if (p < .07) { /* 종이 화면이 꺼진다 */
@@ -405,17 +411,23 @@ void main(){
         ls.forEach((s, i) => text(s, cx, cy + (i - (ls.length - 1) / 2) * sz * 1.6, '#d8d5ce', a));
         return;
       }
-      /* 흩어지는 글 — 화면 가운데서 멀어질수록 일그러지고 흩어진다 */
-      const lay = this.layout(el), off = lerp(H * .9, -lay.h + H * .2, inv(.6, .97, p));
+      /* 흩어진 말들 — 스크롤 한 단계마다 한 문장이 자석처럼 '착' 모였다가, 다음 단계로 넘어가면 흩어진다 */
+      const gs = this.layout(el).groups, n = gs.length; if (!n) return;
+      const P = inv(.6, .97, p) * n, i = Math.min(n - 1, Math.floor(P)), u = P >= n ? 1 : P - i;
+      if (p < .6) this.snapI = -1;
+      if (u >= .2 && this.snapI < i) { this.snapI = i; SFX.beat(.6); spike(.45); }
+      else if (u < .2 && this.snapI >= i) this.snapI = i - 1;
+      const back = v => { const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * (v - 1) ** 3 + c1 * (v - 1) ** 2; };
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      for (const c of lay.chars) {
-        const y = c.y + off; if (y < -H * .3 || y > H * 1.3) continue;
-        const d = clamp(Math.abs(y - cy) / (H * .5)), k = d < .3 ? 0 : ((d - .3) / .7) ** 1.5;
-        const wob = RM ? 0 : Math.sin(t * 1.3 + c.r1 * 9) * k;
-        const dx = (c.r1 - .5) * W * .5 * k + wob * U * 2, dy = (c.r2 - .5) * H * .3 * k + (y > cy ? 1 : -.4) * k * k * H * .25;
-        g.save(); g.translate(c.x + dx, y + dy); g.rotate((c.r3 - .5) * 3 * k);
-        font(c.sz * (1 + (c.r2 - .5) * k), c.w || 600, c.fam || SERIF);
-        g.globalAlpha = clamp(1 - k * 1.05); g.fillStyle = c.c; g.fillText(c.ch, 0, 0); g.restore();
+      for (const c of gs[i]) {
+        const tin = inv(.02 + c.r4 * .07, .17 + c.r4 * .05, u), tout = inv(.8 + c.r5 * .08, .97 + c.r5 * .03, u);
+        let k, ox, oy, rot, a;
+        if (tout > 0) { const e = ei(tout); k = e; ox = (c.r5 - .5) * W * .7; oy = (c.r2 - .2) * H * .55; rot = (c.r3 - .5) * 3.2; a = 1 - e; }
+        else { const e = back(tin); k = 1 - e; ox = (c.r1 - .5) * W * .8; oy = (c.r2 - .5) * H * .7; rot = (c.r3 - .5) * 3; a = clamp(tin * 2.2); }
+        const wob = RM ? 0 : Math.sin(t * 1.3 + c.r1 * 9) * U * .25 * (1 - Math.abs(k));
+        g.save(); g.translate(c.x + ox * k, cy + c.y + oy * k + wob); if (k) g.rotate(rot * k);
+        font(c.sz * (1 + (c.r2 - .5) * .6 * Math.abs(k)), c.w || 600, c.fam || SERIF);
+        g.globalAlpha = a; g.fillStyle = c.c; g.fillText(c.ch, 0, 0); g.restore();
       }
       g.globalAlpha = 1;
       f.br = 1 - inv(.975, 1, p);
@@ -425,6 +437,7 @@ void main(){
   /* 가설 4 · 분조장 — 여덟 컷, 컷마다 다른 고장 */
   const cracks = (() => { const segs = []; let s = 3; const r = () => hash(s++); const grow = (x, y, a, len, dep) => { const n = 3 + Math.floor(r() * 3); let px = x, py = y; for (let i = 0; i < n; i++) { a += (r() - .5) * .7; const nx = px + Math.cos(a) * len / n, ny = py + Math.sin(a) * len / n; segs.push([px, py, nx, ny, dep]); px = nx; py = ny; if (dep < 2 && r() < .35) grow(px, py, a + (r() < .5 ? -1 : 1) * (.5 + r() * .6), len * .5, dep + 1); } }; for (let i = 0; i < 11; i++) grow(.58, .44, i / 11 * Math.PI * 2 + r() * .4, .55 + r() * .4, 0); return segs; })();
   SC.ied = {
+    stops: Array.from({ length: 8 }, (_, i) => .02 + .96 * (i + .5) / 8),
     cur: -1, nextBeat: 0,
     cues: [],
     draw(el, p, t, f) {
@@ -465,6 +478,7 @@ void main(){
 
   /* 가설 5 · 반전 — 지난 장면이 스쳐 가고, 화면이 꺼졌다 켜진다 */
   SC.army = {
+    stops: [.41, .8],
     cues: [[.46, () => SFX.off()], [.58, () => { SFX.on(); }], [.62, () => { SFX.thump(1.2); SFX.sting(); spike(1.3); }]],
     draw(el, p, t, f) {
       clear('#030303');
@@ -518,7 +532,28 @@ void main(){
   const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? vis.add(e.target) : vis.delete(e.target)); kick(); }, { rootMargin: '20% 0px' });
   tracks.forEach(t => io.observe(t));
   addEventListener('resize', () => { resize(); SC.dep.lay = null; kick(); });
-  addEventListener('scroll', kick, { passive: true });
+  /* 자석 — 스크롤이 멈추면 가장 가까운 단계로 착 붙는다 */
+  let snapT = 0, touching = false, snapping = 0;
+  function snap() {
+    if (touching || RM) return;
+    const now = performance.now(); if (now < snapping) { clearTimeout(snapT); snapT = setTimeout(snap, snapping - now + 40); return; }
+    const vh = innerHeight;
+    for (const tr of vis) {
+      const r = tr.getBoundingClientRect(); if (r.top > vh * .5 || r.bottom < vh * .5) continue;
+      const sc = SC[tr.dataset.tube], st = sc && sc.stops; if (!st || !st.length) return;
+      const span = r.height - vh; if (span <= 0) return;
+      const pr = -r.top / span; if (pr < st[0] - .02 || pr > st[st.length - 1] + .02) return;
+      const s = st.reduce((a, b) => Math.abs(b - pr) < Math.abs(a - pr) ? b : a), dy = (s - pr) * span;
+      if (Math.abs(dy) < 2 || Math.abs(dy) > vh * 1.2) return;
+      const y = scrollY + dy; snapping = now + 650;
+      if (window.lenis) window.lenis.scrollTo(y, { duration: .55, easing: u => 1 - (1 - u) ** 4 }); else scrollTo({ top: y, behavior: 'smooth' });
+      return;
+    }
+  }
+  const armSnap = () => { clearTimeout(snapT); snapT = setTimeout(snap, 180); };
+  addEventListener('touchstart', () => { touching = true; clearTimeout(snapT); }, { passive: true });
+  addEventListener('touchend', () => { touching = false; armSnap(); }, { passive: true });
+  addEventListener('scroll', () => { kick(); armSnap(); }, { passive: true });
   resize();
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(`700 20px ${SANS}`), document.fonts.load(`900 20px ${SANS}`), document.fonts.load(`600 20px ${SERIF}`)]).then(() => { SC.dep.lay = null; kick(); }).catch(() => {});
 })();
