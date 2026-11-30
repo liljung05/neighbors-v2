@@ -504,7 +504,6 @@ void main(){
     const sc = SC[el.dataset.tube], st = state.get(el);
     if (sc) {
       if (st.last >= 0 && pr > st.last) (sc.cues || []).forEach(([c, fn]) => { if (st.last < c && pr >= c) fn(); });
-      if (pr < st.last - .05 && sc === SC.ied) sc.cur = Math.min(sc.cur, -1);
       st.last = pr;
       const f = { ...FX0, tint: [1, 1, 1] };
       g.save(); sc.draw(el, pr, T, f); g.restore();
