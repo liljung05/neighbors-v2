@@ -735,3 +735,19 @@ html.dark .num,html.dark .ask-q,html.dark .meet-t,html.dark .pin .sub{text-shado
 .fl-eva{color:#000}
 .eva .ln-r{text-align:right}
 .eva .ln[data-w]{width:auto}
+.sl-title :is(.ph img,.wf,.it,.mast,.hint-scroll){transition:none!important}
+.sl-title.in .ph.above{animation:none;transform:translateY(-1.1cqw)}
+.sl-title.in .ph.below{animation:none;transform:translateY(1.1cqw)}
+.house{background:#14141a;color:#eee2cc;padding:16px;gap:12px}
+.room-view,.house .hs-ui{width:min(80vh,94vw,790px);box-sizing:border-box}
+.room-view{position:relative;border:3px solid #b5a395;background:#14141a}
+.room-view canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.room-action{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);background:#17151a;color:#ffe6c8;border:2px solid currentColor;padding:8px 14px;font:14px var(--pixel);white-space:nowrap}.room-action::before{content:'▸ ';color:#ff5656}
+.room-action[hidden]{display:none}.room-view canvas.step{animation:roomstep .26s steps(3)}@keyframes roomstep{50%{filter:brightness(.25)}}
+.house .hs-ui{border:3px solid #ddd2c3;background:#111017;padding:14px 16px;text-align:left;justify-items:start}
+.house .hs-msg{font:clamp(15px,2vw,24px)/1.5 var(--pixel)}.house .hs-k,.house .hs-n{color:#c1b7aa}.house.doubt .hs-msg{color:#ff7373}.ey-cv{image-rendering:pixelated}
+.trk-eyes .ey-l{font-family:var(--pixel)}.story-photo{width:min(100%,720px);margin:clamp(36px,8vh,90px) auto}.story-photo img{display:block;width:100%;max-height:65svh;object-fit:cover;filter:grayscale(1)}.story-photo figcaption{font-size:11px;color:#777;margin-top:6px}
+.bed-light{display:none}.bed-img{filter:brightness(var(--room-light,1));transition:filter .14s ease-out}
+.bed-scr{container-type:inline-size;background:radial-gradient(ellipse at 6% 55%,#96828b,transparent 65%),linear-gradient(150deg,#18293c,#566778 64%,#292737);color:#faf9fb;font-family:system-ui,sans-serif}
+.night-status{display:flex;justify-content:space-between;padding:6% 9%;font-size:5cqw}.night-date{text-align:center;margin:8% 0 0;font:550 6cqw system-ui}.bed-scr .ph-time{padding:1% 0;font:560 19cqw/1 system-ui;letter-spacing:-.055em}
+.night-messages{position:absolute;left:5%;right:5%;bottom:11%;font:500 6cqw/1.35 system-ui}.night-messages small{display:block;margin:0 0 3% 3%;font-weight:650}.night-messages article{background:#f7f5fbdf;color:#262430;border-radius:8cqw;margin-top:3%;padding:5% 7%}.night-messages article>*{display:block}.night-messages b{font-size:5cqw;color:#615867}.night-messages em{float:right;font-style:normal}.home-line{position:absolute;bottom:3%;left:34%;width:32%;height:1%;border-radius:9px;background:white}

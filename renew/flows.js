@@ -37,7 +37,7 @@ window.FLOWS = (() => {
   /* 독백: 문자열 앞 '!' = 인터뷰 원문(굵게), '~' = 한 줄짜리 여백 문단. 객체는 끼어드는 조각 */
   const P = t => t.startsWith('!') ? `<p class="v rv">${t.slice(1)}</p>` : t.startsWith('~') ? `<p class="mo-gap rv">${t.slice(1)}</p>` : `<p class="rv">${t}</p>`;
   const mono = items => `<section class="mono">${items.map(x => typeof x === 'string' ? P(x) : x.html).join('')}</section>`;
-  const rec = (label, body, keys) => ({ html: `<aside class="rec rv"><p class="rec-k">기록 · ${label}</p><p class="rec-b">${body}</p>${keys ? src(keys) : ''}</aside>` });
+  const photo = (path,alt) => ({ html: `<figure class="story-photo rv"><img loading="lazy" src="assets/${path}.jpg" alt="${alt}"><figcaption>장면 재구성</figcaption></figure>` });
   const they = (q, who) => ({ html: `<blockquote class="mo-they rv"><p>${q}</p><cite>${who}</cite></blockquote>` });
   /* 말 띠: 검은 띠 위에 큰 명조로 메시지가 한 줄씩 찍힌다. [누가('me'|'you'), 말, 시각] */
   const band = (msgs, opts = {}) => ({ html: `<figure class="sb" data-sb>
@@ -56,14 +56,9 @@ window.FLOWS = (() => {
     ocd: n => card(n, { name: '강박장애', en: 'OBSESSIVE-COMPULSIVE DISORDER' }, '강박장애 · 공기업 취업을 준비한다. 취미는 게임.')
       + say('“‘정병 생긴다’ 뭐 이런 거는<br>진짜 정신병이 아니니까<br>그냥 쓰는 거죠.”', '일반인 1')
       + `<section class="house" data-house aria-label="외출하려다 집 안의 콘센트와 전기를 몇 번이고 다시 확인하는 인터랙션">
-          <div class="hs-plan">
-            <div class="rm rm-a"><b>안방</b></div><div class="rm rm-b"><b>작은방</b></div><div class="rm rm-c"><b>주방</b></div><div class="rm rm-d"><b>거실</b></div><div class="rm rm-e"><b>현관</b></div>
-            <button type="button" class="ck" data-ck="0" style="--x:9%;--y:40%" aria-label="안방 콘센트"><i></i><span>콘센트</span></button>
-            <button type="button" class="ck" data-ck="1" style="--x:55%;--y:12%" aria-label="작은방 콘센트"><i></i><span>콘센트</span></button>
-            <button type="button" class="ck" data-ck="2" style="--x:88%;--y:22%" aria-label="주방 전기"><i></i><span>전기</span></button>
-            <button type="button" class="ck" data-ck="3" style="--x:22%;--y:88%" aria-label="거실 콘센트"><i></i><span>콘센트</span></button>
-            <button type="button" class="hs-door" aria-label="현관문"><span>문</span></button>
-            <i class="hs-me" style="--x:86%;--y:74%"></i>
+          <div class="room-view"><canvas width="192" height="108" aria-label="내 눈앞의 현관과 전기 기구"></canvas>
+            <button type="button" class="room-action hs-exit">현관문 열기</button>
+            ${['안방 콘센트','작은방 콘센트','주방 전기','거실 콘센트'].map((name,i)=>`<button type="button" class="room-action ck-action" data-room="${i}" hidden>${name} 확인</button>`).join('')}
           </div>
           <div class="hs-ui"><p class="hs-n">확인 <b>0</b>번째</p><p class="hs-msg" aria-live="polite">준비를 마쳤다. 현관 앞이다.</p><p class="hs-k">${TOUCH ? '문을 눌러' : '문을 눌러(또는 스페이스바)'} 나가세요</p></div>
           <p class="hs-cap">연출 · 집 안을 다시 확인하는 장면</p>
@@ -73,6 +68,7 @@ window.FLOWS = (() => {
         '화재 기사를 하나 읽었다.',
         '그 뒤로 확인하는 버릇이 생겼다.',
         '외출했다가도, 불안해서 다시 들어가 확인한다.',
+        photo('photos/odd-close','열린 수납장 안쪽을 다시 살피는 모습'),
         '한 번 나갈 때, 그렇게 여덟 번을 되돌아간 적이 있다.',
         '그 전까지는 어떻게 지냈느냐고 물으면,',
         '!그냥 버텼습니다.',
@@ -101,16 +97,15 @@ window.FLOWS = (() => {
         { html: `<section class="trk trk-tabs" style="--len:300"><div class="stk"><div class="tb-win"><div class="tb-bar"><i></i><i></i><i></i><b>과제_최종.doc</b></div><div class="tb-doc"><p class="tb-h">과제</p><p class="tb-t"></p><p class="tb-p">진행률 <b>0</b>%</p></div></div><div class="tb-pops"></div><p class="tb-clock"><b>0</b>분</p><p class="tb-cap">연출 · 스크롤할수록 10분마다 다른 창이 뜬다</p></div></section>` },
         '입시를 준비할 때도 그랬다.',
         '10분마다 다른 생각으로 샜다. 집은 늘 어질러져 있었다.',
+        photo('photos/adhd-home','물건과 종이가 쌓인 방'),
         '가족이 아프다고 말했다.',
         '바로 반응하지 않으면, 나는 그걸 잊어버렸다.',
-        rec('ADHD', `첫 발병 중앙값 <b>${adhd.onset}세</b>. 처음 도움을 받기까지 중앙값 <b>${adhd.delay}년</b>.`, ['kessler', 'wang']),
         '!어릴 때 주변에서 검사받아 보라고 했는데, 부모님께서 시선이 의식되어 안 했다고 합니다.',
         '그 뒤로 오랫동안, 검사는 없었다.',
         '!그냥 의지로 버티려고 했는데, 사실 스트레스만 받고 실패해 왔습니다.',
         '그러다 혼자 병원에 갔다.',
         '~“도저히 안 되겠어서.”',
         '매우 심한 ADHD라고 했다. 약을 처방받았다.',
-        rec('유전', 'ADHD 증상 차이 중 유전으로 설명되는 몫 <b>74%</b>.', ['faraone']),
         '~그런데 사람들은 이렇게 말한다.',
         they('“ADHD 이런 건 상관없는데.”', '일반인 1')
       ])
@@ -120,7 +115,7 @@ window.FLOWS = (() => {
     dep: n => card(n, { name: '우울증', en: 'DEPRESSION' }, '우울장애 · 디자인과 학생. 그림과 음악, 특히 칸예를 좋아한다.')
       + say('“누구나 힘들어요.<br>그냥 사람 차이예요.”', '일반인 2')
       + `<section class="bed" data-bed aria-label="이불 속에서 휴대폰만 보는 시점. 스페이스바를 연타해 일어나려 하지만 일어날 수 없다.">
-          <div class="bed-stage"><img class="bed-img" src="assets/r/bed.jpg" alt="" width="1536" height="864"><div class="bed-scr"><p class="ph-time">오전 11:40</p><div class="ph-feed"></div><p class="ph-note">새 알림 1</p></div></div>
+          <div class="bed-stage"><img class="bed-img" src="assets/r/bed.jpg" alt="" width="1536" height="864"><div class="bed-scr"><div class="night-status"><span>집중 모드</span><b>▮▮▮ ▰</b></div><p class="night-date">12월 8일 화요일</p><p class="ph-time">11:40</p><div class="night-messages"><small>알림 센터</small><article><b>메시지 <em>지금</em></b><strong>친구</strong><span>오늘은 좀 어때?</span></article><article><b>미리 알림</b><span>물 한 잔 마시기</span></article></div><p class="ph-note">새 메시지 1개</p><i class="home-line"></i></div></div>
           <i class="bed-light"></i>
           <div class="bed-ui"><p class="bed-k">${TOUCH ? '화면을 계속 두드려' : '스페이스바를 연타해'} 이불을 걷고 일어나세요</p><div class="bed-g"><b></b><i></i></div><p class="bed-msg" aria-live="polite"></p></div>
           <p class="bed-hint">스크롤</p>
@@ -128,6 +123,7 @@ window.FLOWS = (() => {
       + mono([
         '오늘도 그렇게 하루가 갔다.',
         '방에 틀어박혀, 휴대폰만 보면서.',
+        photo('r/bed','이불 속에서 마주한 휴대폰'),
         '친구들을 만나는 날도 있다.',
         '!친구들 만날 때는 그냥 아무렇지 않습니다. 실제로 만날 때까지는 막 그렇게 우울하지 않습니다.',
         band([['you', '오늘 재밌었다', '오후 11:02'], ['you', '다음에 또 보자', '오후 11:03'], ['you', '잘 들어갔어?', '오후 11:40']], { typing: '응 나도 재밌었어' }),
@@ -141,7 +137,6 @@ window.FLOWS = (() => {
         '!그냥 정신병자 낙인받기 싫었고, 밖에 나가기 싫었습니다.',
         '그 전까지는 어떻게 버텼느냐고 물으면,',
         '!그냥 버텼습니다. 버텼다기보다는 그냥 우울하고 있었습니다.',
-        rec('우울', `주요우울장애 증상 차이 중 유전으로 설명되는 몫 <b>37%</b>.<br>같은 우울 계열인 기분부전장애는 첫 발병 중앙값 <b>${dys.onset}세</b>, 처음 도움을 받기까지 중앙값 <b>${dys.delay}년</b>.`, ['sullivan', 'kessler', 'wang']),
         /* 사용자가 구체적인 내용을 싣기로 함 — 인터뷰 원문을 받으면 아래 한 줄을 원문으로 바꾼다 */
         '스스로가 위험해질 수 있겠다고 느낀 때가 있었다.',
         '그래서 병원에 갔다. 병원비는 지금도 부담이다.',
@@ -161,6 +156,7 @@ window.FLOWS = (() => {
       + mono([
         '사람이 조금만 있어도 그렇다.',
         '걸음걸이를 신경 쓰게 된다. 호흡까지.',
+        photo('photos/odd-social','사람들이 오가는 통로'),
         '의식할수록, 걸음은 더 떨렸다.',
         '!사람들 앞에 서는 게 너무 힘듭니다. 발표 절대 못 하고, 일대일로 대화도 힘듭니다.',
         '그래서 주변에는 그냥 내향적이라고 말한다.',
@@ -172,7 +168,6 @@ window.FLOWS = (() => {
         '그래서 부모님과 먼저 상의했다. 시선이 두려워서.',
         '그 전까지는 어떻게 버텼느냐고 물으면,',
         '!그냥 버텼습니다.',
-        rec('사회불안장애', `첫 발병 중앙값 <b>${soc.onset}세</b>. 처음 도움을 받기까지 중앙값 <b>${soc.delay}년</b>.<br>생활에 미치는 방해(0–10): 일 ${soc.sds[0]} · 가정관리 ${soc.sds[1]} · 사회생활 <b>${soc.sds[2]}</b> · 가까운 관계 ${soc.sds[3]}`, ['kessler', 'wang', 'druss']),
         '병원에 갔다. 이 이야기는 지금도 부모님하고만 나눈다.',
         '바라는 건 하나다.',
         '!이상하게 바라보지만 않았으면 합니다.',
@@ -265,8 +260,7 @@ window.FLOWS = (() => {
 
   /* 우울: 이불 속. 연타해도 끝내 일어나지 못한다 */
   function bedGame(el, ov) {
-    const g = $('.bed-g b', el), msg = $('.bed-msg', el), time = $('.ph-time', el), feed = $('.ph-feed', el), note = $('.ph-note', el);
-    for (let i = 0; i < 26; i++) { const c = document.createElement('i'); c.className = i % 4 === 3 ? 'tx' : ''; feed.append(c); }
+    const g = $('.bed-g b', el), msg = $('.bed-msg', el), time = $('.ph-time', el), note = $('.ph-note', el);
     const TIMES = ['오전 11:40', '오후 2:15', '오후 5:52', '오후 9:04', '오전 2:17'];
     const st = stageLock(el, ov);
     let state = 'idle', L = 0, raf = 0, lastT = 0, fails = 0, idleT = 0, presses = 0, started = 0;
@@ -278,7 +272,10 @@ window.FLOWS = (() => {
     }
     function press() {
       if (state !== 'play') return;
-      presses++; idleT = performance.now();
+      presses++;
+      const light = Number(el.style.getPropertyValue('--room-light') || 1);
+      el.style.setProperty('--room-light', String(.035 + (light - .035) * .88));
+      idleT = performance.now();
       L = Math.min(.9, L + .085 * (1 - L / .92) * Math.max(.35, 1 - fails * .2));
       sfx('key');
       el.classList.remove('push'); void el.offsetWidth; el.classList.add('push');
@@ -313,8 +310,38 @@ window.FLOWS = (() => {
   }
 
   /* 강박: 현관 앞까지 갔다가, 방마다 다시 확인하고, 또 나갔다가, 또 돌아온다 */
+  function drawRoom(canvas, room) {
+    const c = canvas.getContext('2d');
+    const rect = (x,y,w,h,color) => { c.fillStyle=color; c.fillRect(x,y,w,h); };
+    const ink='#14141a', dark='#2c2931', mid='#62565a', light='#b5a395', cream='#eee2cc', red='#fb5454';
+    rect(0,0,192,108,ink);
+    rect(18,9,156,72,mid);
+    for(let i=0;i<18;i++){
+      rect(i,Math.floor(i/2),1,101-i,dark);
+      rect(191-i,Math.floor(i/2),1,101-i,dark);
+    }
+    rect(18,74,156,5,dark);
+    for(let y=83;y<108;y+=7){rect(0,y,192,1,mid);for(let x=(y%3)*17;x<192;x+=39)rect(x,y-6,1,6,dark);}
+    if(room===-1){
+      rect(62,13,67,69,ink);rect(66,16,59,64,light);rect(69,18,53,62,dark);
+      rect(73,22,44,50,mid);rect(90,36,4,3,ink);rect(108,49,9,3,cream);
+      rect(28,33,14,17,ink);rect(30,35,10,8,light);rect(31,46,3,2,red);
+      for(let i=0;i<3;i++){rect(138+i*9,78+i%2*4,9,4,light);rect(136+i*9,82+i%2*4,12,2,dark);}
+    }else{
+      if(room===0){rect(19,44,55,28,dark);rect(22,48,45,12,light);rect(18,59,61,18,ink);rect(22,61,55,12,mid);}
+      if(room===1){rect(21,15,39,58,dark);for(let y=21;y<68;y+=15){for(let x=25;x<55;x+=6)rect(x,y,3,10,(x%4)?mid:cream);rect(21,y+11,39,2,ink);}}
+      if(room===2){rect(17,19,44,20,dark);rect(21,22,16,13,light);rect(40,22,16,13,light);rect(17,59,58,4,cream);rect(20,63,49,15,dark);}
+      if(room===3){rect(21,22,39,23,cream);rect(23,24,35,19,ink);rect(18,57,52,16,dark);rect(18,52,52,7,light);}
+      rect(85,30,33,33,ink);rect(87,32,29,28,light);rect(90,35,23,22,cream);
+      if(room===2){rect(96,37,12,17,dark);rect(98,38,8,7,red);}
+      else{rect(93,41,17,11,mid);rect(96,44,3,4,ink);rect(104,44,3,4,ink);}
+    }
+    // A cuff and index finger enter from the observer's side of the frame.
+    rect(121,75,6,12,light);rect(126,80,6,10,cream);rect(131,84,10,8,light);
+    rect(124,88,24,9,light);rect(130,95,23,6,mid);rect(134,99,28,9,ink);rect(135,100,24,2,light);
+  }
   function houseGame(el, ov) {
-    const st = stageLock(el, ov), me = $('.hs-me', el), door = $('.hs-door', el), cks = $$('.ck', el);
+    const st = stageLock(el, ov), canvas = $('canvas', el), door = $('.hs-exit', el), cks = $$('.ck-action', el);
     const msg = $('.hs-msg', el), k = $('.hs-k', el), nEl = $('.hs-n b', el);
     const HOME = ['86%', '74%'], OUT = ['106%', '74%'];
     const GO = TOUCH ? '문을 눌러 나가세요' : '문을 눌러(또는 스페이스바) 나가세요';
@@ -324,7 +351,13 @@ window.FLOWS = (() => {
       { out: true, doubt: '문을 닫았다. …근데, 껐나?', back: '다시 현관 앞.' }
     ];
     let state = 'idle', round = 0, count = 0, busy = false;
-    const walk = (x, y) => new Promise(r => { me.style.setProperty('--x', x); me.style.setProperty('--y', y); sfx('key'); setTimeout(r, 520); });
+    function view(room) {
+      drawRoom(canvas,room);
+      door.hidden = room !== -1;
+      cks.forEach((button,i)=>button.hidden = room !== i);
+    }
+    view(-1);
+    const walk = () => new Promise(resolve => { sfx('key'); canvas.classList.remove('step'); void canvas.offsetWidth; canvas.classList.add('step'); setTimeout(resolve,260); });
     const say = (t, kk) => { msg.textContent = t; if (kk != null) k.textContent = kk; };
     function check() { if (state === 'idle' && st.reached()) { state = 'go'; ov.scrollTop = el.offsetTop; st.lock(true); el.classList.add('play'); addEventListener('keydown', key, true); } }
     const key = e => {
@@ -338,12 +371,13 @@ window.FLOWS = (() => {
       el.classList.remove('doubt'); void el.offsetWidth; el.classList.add('doubt'); sfx('thud', .6);
       say(R.doubt, TOUCH ? '빨간 곳을 눌러 다시 확인하세요' : '빨간 곳을 눌러(또는 스페이스바) 다시 확인하세요');
       if (R.out) await walk(...HOME);
-      cks.forEach(c => c.classList.remove('ok')); el.classList.add('checking'); state = 'check'; busy = false;
+      cks.forEach(c => c.classList.remove('ok')); el.classList.add('checking'); state = 'check'; view(0); busy = false;
     });
     cks.forEach(c => c.addEventListener('click', async () => {
       if (state !== 'check' || busy || c.classList.contains('ok')) return; busy = true;
-      await walk(c.style.getPropertyValue('--x'), c.style.getPropertyValue('--y'));
+      await walk();
       c.classList.add('ok'); count++; nEl.textContent = count; sfx('tick');
+      view(cks.findIndex(x=>!x.classList.contains('ok')));
       if (cks.every(x => x.classList.contains('ok'))) {
         el.classList.remove('checking');
         await walk(...HOME);
@@ -363,7 +397,7 @@ window.FLOWS = (() => {
     const LINES = [[0, '사람이 조금만 있어도,'], [.28, '걸음걸이를 신경 쓰게 된다.'], [.52, '호흡까지.'], [.74, '의식할수록, 걸음은 더 떨렸다.']];
     let W = 0, H = 0, dpr = 1, eyes = [], P = 0, raf = 0, mx = -1, my = -1, wx = 0, wy = 0, dir = 1, phase = 0, last = 0, moved = 0, lastLine = '';
     function size() {
-      const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+      const r = cv.getBoundingClientRect(); dpr = Math.min(.5, 240 / Math.min(r.width || 1,r.height || 1)); W = r.width; H = r.height;
       if (!W || !H) return;
       cv.width = W * dpr; cv.height = H * dpr;
       // 자리 미리 만들기(최대 140개). 화면 위쪽에 몰리게, 크기는 제각각
@@ -394,28 +428,14 @@ window.FLOWS = (() => {
       c.restore();
     }
     /* 걷는 사람(직접 그린 실루엣). a = 어색함 0–1 */
-    function walker(x, y, a, ph) {
-      const s = Math.max(1.1, Math.min(2.6, H / 380, W / 260)), jt = a * a * 2.4;
-      const j = () => (Math.random() - .5) * jt;
-      // 어색할수록: 보폭이 줄고, 팔과 다리가 같은 쪽으로 움직이고(동측 보행), 몸이 굳고 떨린다
-      const step = Math.sin(ph) * lerp(.6, .22, a), arm = lerp(-1, .9, a) * step * lerp(1.7, .8, a);
-      c.save(); c.translate(x + j(), y + j()); c.scale(s * dir, s);
-      c.rotate(lerp(.05, -.07, a) + j() * .02);
-      c.fillStyle = '#d4001a'; c.strokeStyle = '#d4001a'; c.lineCap = 'round'; c.lineJoin = 'round';
-      const bob = Math.abs(Math.cos(ph)) * lerp(2.4, .5, a), hip = -34 - bob, sh = -62 - bob;
-      const limb = (x0, y0, a1, l1, a2, l2, w) => { const kx = x0 + Math.sin(a1) * l1, ky = y0 + Math.cos(a1) * l1; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(kx, ky); c.lineTo(kx + Math.sin(a2) * l2 + j(), ky + Math.cos(a2) * l2); c.stroke(); };
-      // 뒤쪽 팔·다리
-      limb(0, hip, -step, 17, -step * .5 + Math.max(0, step) * .6, 17, 8);
-      limb(0, sh + 3, -arm, 14, -arm * .7 + .15, 13, 6.5);
-      // 몸통
-      c.beginPath(); c.moveTo(-6, sh); c.quadraticCurveTo(-8, (sh + hip) / 2, -5, hip + 2); c.lineTo(5, hip + 2); c.quadraticCurveTo(8, (sh + hip) / 2, 6, sh); c.closePath(); c.fill();
-      c.lineWidth = 13; c.beginPath(); c.moveTo(0, sh + 2); c.lineTo(0, hip); c.stroke();
-      // 머리·목
-      c.beginPath(); c.arc(1, sh - 12 + lerp(0, 3, a), 8, 0, 7); c.fill();
-      // 앞쪽 팔·다리
-      limb(0, hip, step, 17, step * .5 - Math.max(0, -step) * .6, 17, 8.5);
-      limb(0, sh + 3, arm, 14, arm * .7 + .15, 13, 7);
-      c.restore();
+    function walker(x,y,a,ph) {
+      const step=Math.round(Math.sin(ph)*2*(1-.55*a)), scale=Math.max(1,Math.round(Math.min(H/220,W/175)/dpr*dpr));
+      c.save();c.setTransform(1,0,0,1,0,0);c.translate(Math.round(x*dpr),Math.round(y*dpr));c.scale(dir*scale,scale);
+      const block=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+      block(-4,-27,7,2,'#b62939');block(-5,-25,10,7,'#dc3346');block(2,-23,3,3,'#ffe3cc');
+      block(-4,-18,8,11,'#ac2034');block(-5,-16,3,7,'#fa6671');block(2,-15,3,8,'#e53a4c');
+      block(-3-step,-7,3,6,'#991d32');block(1+step,-7,3,6,'#c83245');
+      block(-3-step,-2,5,2,'#ef5662');block(1+step,-2,5,2,'#fb737a');c.restore();
     }
     function frame(now) {
       const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;

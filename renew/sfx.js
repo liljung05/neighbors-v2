@@ -48,6 +48,12 @@ window.SFX = (() => {
     unlock,
     key() { if (!ok()) return; const t = now(); const s = nsrc(t, .03), b = filt('bandpass', 2600 + Math.random() * 1600, 3), g = ctx.createGain(); s.connect(b); b.connect(g); g.connect(out); env(g, t, .001, .22, .028); osc('square', 1400 + Math.random() * 500, t, .025, .025); },
     enter() { if (!ok()) return; const t = now(); osc('square', 880, t, .06, .05); osc('square', 1320, t + .07, .09, .05); },
+    snap() {
+      if (!ok()) return;
+      const t = now(), noise = nsrc(t, .055), band = filt('bandpass', 1650, .9), gain = ctx.createGain();
+      noise.connect(band); band.connect(gain); gain.connect(out); env(gain,t,.001,.82,.046);
+      osc('triangle', 240, t, .036, .22);
+    },
     tick() { if (!ok()) return; const t = now(); const s = nsrc(t, .02), b = filt('highpass', 5000), g = ctx.createGain(); s.connect(b); b.connect(g); g.connect(out); env(g, t, .001, .09, .02); osc('sine', 180, t, .08, .06); },
     on() {
       if (!ok()) return; const t = now();
