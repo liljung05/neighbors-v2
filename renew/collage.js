@@ -62,7 +62,7 @@ window.COLLAGE = (() => {
         cs = hw / cols.length; hero = { w: hw };
         cols.forEach((col, ci) => { [...col].forEach((ch, k) => { const s = document.createElement('span'); s.className = 'col-w col-ch'; s.dataset.hero = ''; s.textContent = ch; s.style.cssText = `left:${W - (ci + 1) * cs}px;top:${k * cs * syh - cs * .06 * syh}px;font-size:${cs}px;line-height:1;font-family:${CJK};transform:scale(${sxh},${syh})`; put(s); }); });
       }
-      if (hero) AW = W - hero.w - gap;
+      if (hero) AW = W - hero.w - gap * (opts.heroText ? 6 : 1);
     }
 
     /* 줄 쌓기 */
@@ -73,6 +73,7 @@ window.COLLAGE = (() => {
       const cells = [];
       if (rows.length === heroAt) {
         if (opts.heroGlyph) cells.push({ kind: 'glyph', a: H_A });
+        else if (opts.heroText) { const lines = []; opts.heroText.forEach(t => { const pr = lines[lines.length - 1]; if (pr != null && [...pr].length <= 2) lines[lines.length - 1] = pr + ' ' + t; else lines.push(t); }); const l = lines.map(t => { const x = item(t); x.sx = 1; x.r = ratio(t); return x; }); const st = stackOf(l); st.hero = true; cells.push(st); }
         else { const x = item(opts.hero || opts.heroText.join(' ')); x.sx = 1; x.r = ratio(x.w); cells.push({ kind: 'word', items: [x], a: x.r / LH, hero: true }); }
       } else {
         const first = rows.length === 0 && !portrait;

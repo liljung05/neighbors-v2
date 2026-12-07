@@ -5,8 +5,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&family=Noto+Serif+JP:wght@900&family=Noto+Serif+SC:wght@900&family=Noto+Serif:wght@800&display=swap" rel="stylesheet">
 <link rel="preload" href="assets/fonts/Galmuri11-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="renew/renew.css?v=2">
-<link rel="stylesheet" href="editor.css?v=2">
+<link rel="stylesheet" href="renew/renew.css?v=3">
+<link rel="stylesheet" href="editor.css?v=3">
 </head>
 <body>
 <main id="doc">
@@ -150,6 +150,25 @@
   </article>
 </section>
 
+<!-- 10-2 · 근데, 아직도 정신병자?가 있나 (깨진 뒤에만 열린다) -->
+<section class="sec scene sl-paper sl-still" data-id="still" data-frame="still" aria-labelledby="hst" hidden>
+  <article class="still" data-edit="아직도 정신병자? · 본문">
+    <div class="st-head">
+      <p class="st-k" data-emph="st0">근데</p>
+      <h2 id="hst" class="st-t"><span class="st-a">아직도</span><span class="st-b">정신병자?</span></h2>
+      <p class="st-c">가 있나</p>
+    </div>
+    <div class="st-body">
+      <p data-emph="st1">교수님께서 말하시길, 아직도 정신병을 차별하는가 라고 하셨다.</p>
+      <p data-emph="st2">그렇다, 사실 정신병에 대한 인식은 꽤나 가벼워졌다.</p>
+      <p data-emph="st3">정신병을 노출하는 사람들도 많아지고, 정병 걸릴것 같다는 말이 유행한다.</p>
+      <p data-emph="st4">정신병을 오픈했을때 그의 면전에 비난을 가하는 사람도 거의 없다.</p>
+      <p data-emph="st5">정신병자라는 말을 들어본지도 언제인지 모르겠다.</p>
+      <p class="st-but" data-emph="st6">그런데</p>
+    </div>
+  </article>
+</section>
+
 <!-- 11 · ERROR 블루스크린 -->
 <section class="ov sl-bsod" data-id="bsod" data-lock aria-label="오류">
   <div class="bsod" id="bsod"></div>
@@ -160,11 +179,25 @@
   <div class="col-stage" id="collage2"></div>
 </section>
 
-<!-- 13 · 다음 흐름 자리 -->
-<section class="ov sl-end" data-id="end" data-back="preach" aria-label="여기까지">
+<!-- 13 · 세 문구 타이포 -->
+<section class="ov sl-collage" data-id="collage3" data-lock aria-label="가벼워져서 생긴 문제들">
+  <div class="col-stage" id="collage3"></div>
+</section>
+
+<!-- 14 · 픽셀 사람들 -->
+<section class="ov sl-hub" data-id="hub" data-lock aria-label="사람들 사이에서 찾기">
+  <canvas id="crowd" aria-label="여러 사람의 픽셀 실루엣. 원을 가져다 대면 멀쩡해 보이는 사람 안에 병명이 보인다. 숫자 1, 2, 3 키로도 고를 수 있다."></canvas>
+  <p class="hub-cap" id="hub-cap"></p>
+</section>
+
+<!-- 15 · 질환별 흐름(자리) -->
+<section class="ov sl-flow" data-id="flow" aria-label="질환별 이야기">
+  <div class="flow" id="flow"></div>
+</section>
+
+<!-- 16 · 끝 -->
+<section class="ov sl-end" data-id="end" aria-label="끝">
   <div class="end">
-    <p class="end-k">TO BE CONTINUED</p>
-    <p class="end-t">다음 장면은 이어서 만듭니다.</p>
     <button type="button" class="end-b" id="replay">[ 처음부터 다시 ]</button>
   </div>
 </section>
@@ -179,10 +212,11 @@
 <button type="button" class="mute" id="mute" aria-pressed="false">SOUND ON</button>
 <p class="sr" id="live" aria-live="polite"></p>
 
-<script src="renew/sfx.js?v=2"></script>
-<script src="renew/crt.js?v=2"></script>
-<script src="renew/collage.js?v=2"></script>
-<script src="renew/renew.js?v=2"></script>
-<script src="renew/emph.js?v=2"></script>
-<script src="editor.js?v=2"></script>
+<script src="renew/sfx.js?v=3"></script>
+<script src="renew/crt.js?v=3"></script>
+<script src="renew/collage.js?v=3"></script>
+<script src="renew/crowd.js?v=3"></script>
+<script src="renew/renew.js?v=3"></script>
+<script src="renew/emph.js?v=3"></script>
+<script src="editor.js?v=3"></script>
 </body></html>

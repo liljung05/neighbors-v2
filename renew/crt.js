@@ -251,6 +251,7 @@ window.INTRO = (() => {
     stage = 'input'; input.value = ''; input.focus({ preventScroll: true });
   }
   async function submit() {
+    if (mode === 2) return submit2();
     typed = input.value.trim();
     if (!typed) { msg = '입력하세요'; shake.v = .5; SFX.enter(); return; }
     stage = 'judge'; input.blur(); SFX.enter();
@@ -295,5 +296,67 @@ window.INTRO = (() => {
     try { speechSynthesis.cancel(); } catch {}
     await wait(2000);
   }
-  return { run(cb) { done = cb; }, showGate, begin, get stage() { return stage; } };
+  /* ── 마지막: 같은 검색 화면이 다시 뜬다. 비하하는 말은 튕겨 내고, 나머지는 체크 ── */
+  let mode = 1, okT = 0, okWord = '';
+  const OK_LINE = '평범에 끼고 싶은 불쌍한 이웃들';
+  function okScene(c, L, t) {
+    const W = L.SW, H = L.SH, P = L.P;
+    frameBase(c, W, H, P);
+    const e = Math.min(1, (performance.now() - okT) / 450), cx = W / 2, cy = H * .36, s = Math.min(W, H) * .085;
+    c.strokeStyle = INK; c.lineWidth = Math.max(2, P * 1.4);
+    c.strokeRect(Math.round(cx - s), Math.round(cy - s), Math.round(s * 2), Math.round(s * 2));
+    c.lineWidth = Math.max(3, P * 2.4); c.lineCap = 'square'; c.lineJoin = 'miter';
+    const pts = [[cx - s * .55, cy + s * .02], [cx - s * .12, cy + s * .45], [cx + s * .62, cy - s * .5]];
+    c.beginPath(); c.moveTo(...pts[0]);
+    if (e < .4) { const k = e / .4; c.lineTo(pts[0][0] + (pts[1][0] - pts[0][0]) * k, pts[0][1] + (pts[1][1] - pts[0][1]) * k); }
+    else { const k = (e - .4) / .6; c.lineTo(...pts[1]); c.lineTo(pts[1][0] + (pts[2][0] - pts[1][0]) * k, pts[1][1] + (pts[2][1] - pts[1][1]) * k); }
+    c.stroke(); c.lineCap = 'butt';
+    const dt = (performance.now() - okT) / 1000;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (dt > .55) { c.fillStyle = DIM; c.font = px(11 * P); c.fillText('ACCESS GRANTED', cx, cy + s + 18 * P); }
+    if (dt > .9) { c.fillStyle = INK; c.font = px(11 * P, true); c.fillText(`“${okWord.length > 16 ? okWord.slice(0, 15) + '…' : okWord}”`, cx, cy + s + 36 * P); }
+    if (dt > 1.5) {
+      const fs = Math.min(W * .9 / OK_LINE.length * 1.05, H * .085);
+      c.font = `900 ${fs}px "Noto Serif KR",serif`; c.fillStyle = INK;
+      const shown = OK_LINE.slice(0, Math.min(OK_LINE.length, Math.floor((dt - 1.5) * 22)));
+      c.fillText(shown, cx, cy + s + 36 * P + fs * 1.4);
+    }
+  }
+  async function again(cb) {
+    mode = 2; done = cb; typed = ''; msg = ''; shownTitle = 0; shownHint = 0; stage = 'boot';
+    CRT.reset(); CRT.setScene(black); CRT.start();
+    await wait(300);
+    CRT.setScene(prompt); SFX.on(); SFX.hum(true);
+    await CRT.on();
+    for (let i = 1; i <= TITLE.length; i++) { shownTitle = i; SFX.key(); await wait(50); }
+    await wait(120);
+    for (let i = 1; i <= HINT.length; i++) { shownHint = i; if (i % 2) SFX.key(); await wait(26); }
+    stage = 'input'; input.value = ''; input.focus({ preventScroll: true });
+  }
+  async function submit2() {
+    const v = input.value.trim();
+    if (!v) { msg = '입력하세요'; shake.v = .5; SFX.enter(); return; }
+    stage = 'judge'; SFX.enter();
+    await wait(200);
+    if (isNeg(v)) {
+      // 튕겨 낸다: 쿵, 흔들림, 지지직, 입력칸 비우기
+      msg = '다시 입력하세요';
+      SFX.thud(1); SFX.stat(.35, .55); shake.v = 1.4; U.uJitter = 14; U.uNoise = .3; CRT.sag(.8, 320);
+      tween({ uJitter: 0, uNoise: .04 }, 420);
+      await wait(260);
+      typed = ''; input.value = '';
+      stage = 'input'; input.focus({ preventScroll: true });
+      return;
+    }
+    typed = v; okWord = v; input.blur(); okT = performance.now();
+    CRT.setScene(okScene); SFX.soft(523); setTimeout(() => SFX.soft(784), 180);
+    await wait(1500 + OK_LINE.length * 46 + 2200);
+    SFX.stat(.7, .8); U.uJitter = 16; U.uNoise = .35; shake.v = .9;
+    await wait(520);
+    SFX.hum(false); SFX.off();
+    await CRT.off();
+    CRT.setScene(black); CRT.reset();
+    stage = 'done'; CRT.stop(); done && done(v);
+  }
+  return { run(cb) { done = cb; }, showGate, begin, again, get stage() { return stage; } };
 })();

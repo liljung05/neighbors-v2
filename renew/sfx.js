@@ -127,6 +127,15 @@ window.SFX = (() => {
     /* 사진 위 커서 */
     soft(f = 440) { if (!ok()) return; const t = now(); osc('sine', f, t, .5, .05); osc('sine', f * 1.5, t + .02, .4, .025); },
     beat() { if (!ok()) return; const t = now(); [0, .22].forEach((d, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(70 - i * 8, t + d); o.frequency.exponentialRampToValueAtTime(40, t + d + .15); o.connect(g); g.connect(out); env(g, t + d, .004, .6 - i * .2, .2); o.start(t + d); o.stop(t + d + .3); }); },
+    /* 원이 확 다가오는 소리 */
+    whoosh(dur = .5) {
+      if (!ok()) return; const t = now();
+      const s = nsrc(t, dur + .2), b = filt('bandpass', 400, 1.2), g = ctx.createGain(); b.frequency.setValueAtTime(300, t); b.frequency.exponentialRampToValueAtTime(5200, t + dur); s.connect(b); b.connect(g); g.connect(out);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + dur * .9); g.gain.exponentialRampToValueAtTime(.0001, t + dur + .15);
+      const o = ctx.createOscillator(), g2 = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(60, t); o.frequency.exponentialRampToValueAtTime(260, t + dur); o.connect(g2); g2.connect(out); env(g2, t, dur * .8, .35, .25); o.start(t); o.stop(t + dur + .3);
+    },
+    /* 픽셀 사람 위에 원이 닿을 때 */
+    blip(f = 660) { if (!ok()) return; const t = now(); osc('square', f, t, .045, .035); osc('square', f * 2, t + .045, .05, .025); },
     stopAll() { api.hum(false); try { speechSynthesis.cancel(); } catch {} }
   };
   return api;

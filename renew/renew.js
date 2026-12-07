@@ -47,30 +47,34 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   addEventListener('wheel', e => {
     if (e.ctrlKey || e.target.closest?.('.story-editor-panel,.emph-panel')) return;
+    if (root.dataset.ov === 'flow') return flowWheel(e);
     e.preventDefault();
     if (S.locked) return;
     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
     if (atPreach() && dy > 4) return breakdown();
+    if (atStillEnd() && dy > 4) return turn();
     S.snapping = false; S.lastIn = performance.now();
     if (dy) S.dir = Math.sign(dy);
     S.target = clamp(S.target + dy, 0, maxY());
   }, { passive: false });
   addEventListener('touchstart', e => { S.touching = true; S.ty = e.touches[0].clientY; S.snapping = false; }, { passive: true });
   addEventListener('touchmove', e => {
-    if (e.target.closest?.('.story-editor-panel,.emph-panel')) return;
+    if (e.target.closest?.('.story-editor-panel,.emph-panel,.sl-flow')) return;
     if (S.locked) { e.preventDefault(); return; }
     const dy = S.ty - e.touches[0].clientY;
     if (Math.abs(dy) > 2) S.dir = Math.sign(dy);
     if (atPreach() && dy > 24) { e.preventDefault(); breakdown(); }
+    if (atStillEnd() && dy > 24) { e.preventDefault(); turn(); }
   }, { passive: false });
   addEventListener('touchend', () => { S.touching = false; S.lastIn = performance.now(); }, { passive: true });
   addEventListener('keydown', e => {
-    if (e.target.closest?.('input,textarea,select,[contenteditable="true"]')) return;
+    if (e.target.closest?.('input,textarea,select,[contenteditable="true"]') || root.dataset.ov === 'flow') return;
     const down = ['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key), up = ['ArrowUp', 'PageUp', 'Home'].includes(e.key);
     if (!down && !up) return;
     e.preventDefault();
     if (S.locked) return;
     if (down && atPreach()) return breakdown();
+    if (down && atStillEnd()) return turn();
     S.dir = down ? 1 : -1; S.snapping = false; S.lastIn = performance.now();
     const step = e.key.startsWith('Arrow') ? innerHeight * .2 : innerHeight * .9;
     S.target = clamp(S.target + S.dir * step, 0, maxY());
@@ -301,14 +305,114 @@
     await glitch(520, 1, byId('collage2'));
     await cutOn(0); SFX.off();
     await wait(1100);
-    ovOn('end');
+    ovOn(null); openStill();
     await cutOff(700);
   }
+  function openStill() {
+    broken = true;
+    const st = byId('still'); st.hidden = false;
+    S.dir = 1; S.y = S.target = st.offsetTop; scrollTo(0, S.y); cur = null;
+    lock(false);
+  }
   $('#replay').addEventListener('click', () => { location.hash = ''; location.reload(); });
-  // 끝 화면에서 위로 밀면 설교 장으로 돌아간다
-  addEventListener('wheel', e => { if (root.dataset.ov === 'end' && e.deltaY < -10) back(); }, { passive: true });
-  addEventListener('touchend', e => { if (root.dataset.ov === 'end' && e.changedTouches[0].clientY - (S.ty || 0) > 50) back(); }, { passive: true });
-  async function back() { await cutOn(250); ovOn(null); broken = false; S.dir = -1; S.y = S.target = byId('preach').offsetTop - innerHeight * .001; scrollTo(0, S.y); lock(false); await cutOff(400); }
+
+  /* ── 3차: 근데 → 세 문구 → 픽셀 사람들 → 질환별 흐름 → 다시 검색 → 암전 ── */
+  const BEATS = [
+    { hero: ['가벼워져서', '생긴 문제', '들도 있다'], vert: 'JUST A MEME · SELF-DIAGNOSED',
+      words: ['정병 걸릴 듯', '나 ADHD인가 봐', '자가진단 테스트', '다들 그 정도는 있어', '나도 우울증 있음 ㅋㅋ', '그 정도로 정신과를?', '요즘 하나씩 다 있잖아', '밈이 된 병명', '관심받고 싶은 거지', '별거 아니네', 'メンヘラ', '玻璃心', '완전 내 얘기', '약 먹을 정도는 아니잖아', '우울한 거랑 우울증은 달라'],
+      labels: ['JUST A MEME', 'SELF-DIAGNOSED', 'TRENDING', 'EVERYONE HAS IT', 'NOT THAT SERIOUS', 'LOL'] },
+    { hero: ['정신병은', '아직도', '병이', '아니다'], vert: 'WILLPOWER · NOT A DISEASE',
+      words: ['의지의 문제', '마음먹기 나름', '운동하면 나아', '약 끊어도 되잖아', '생각을 바꿔 봐', '나약해서 그래', '긍정적으로 생각해', '핑계 대지 마', '다 너 하기 나름', '정신력으로 이겨', '気の持ちよう', '想开点', '병원 갈 일이야?', '푹 자면 낫겠지'],
+      labels: ['WILLPOWER', 'MIND OVER MATTER', 'JUST RELAX', 'NOT A DISEASE', 'TRY HARDER'] },
+    { hero: ['그들은', '아직도', '힘들다'], vert: 'STILL HERE · UNSEEN',
+      words: ['말 못 하고', '숨기고', '버티고', '혼자서', '오늘도 출근', '진단서를 숨긴다', '괜찮은 척', '아무도 모른다', '약 먹는 걸 들킬까 봐', '이력서 공백', '말하면 달라지는 눈빛', 'まだ苦しい', '还在痛苦', '그래도 웃는다'],
+      labels: ['STILL HERE', 'SILENT', 'HIDDEN', 'STILL STRUGGLING', 'UNSEEN'] }
+  ];
+  let turned = false;
+  const atStillEnd = () => cur && cur.dataset.id === 'still' && S.y >= maxY() - 4 && !turned && !S.locked;
+  async function turn() {
+    if (turned) return; turned = true; lock(true);
+    const ready = COLLAGE.ready(BEATS.flatMap(b => b.words.concat(b.labels, b.hero, [b.vert])));
+    SFX.stat(1, .85);
+    await glitch(950, 1.3);
+    await ready;
+    await cutOn(0); SFX.off();
+    await wait(320);
+    ovOn('collage3');
+    const ov = byId('collage3'), st = $('#collage3');
+    for (let i = 0; i < BEATS.length; i++) {
+      const b = BEATS[i];
+      ov.classList.remove('in');
+      COLLAGE.build(st, { words: b.words, labels: b.labels, heroText: b.hero, hero: b.hero.join(' '), vert: b.vert, seed: 11 + i * 7 });
+      await cutOff(0); SFX.boom(1);
+      requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('in')));
+      await wait(2700);
+      const last = i === BEATS.length - 1;
+      SFX.stat(last ? 1 : .35, .75);
+      await glitch(last ? 900 : 280, last ? 1.3 : 1, ov);
+      await cutOn(0); SFX.off();
+      await wait(last ? 650 : 160);
+    }
+    hubLoop();
+  }
+
+  const seenIll = [];
+  const PART = { anx: '불안장애를', dep: '우울증을', adhd: 'ADHD를' };
+  async function hubLoop() {
+    lock(true);
+    if (!hubLoop.mounted) { CROWD.mount($('#crowd'), $('#hub-cap')); hubLoop.mounted = true; }
+    while (seenIll.length < 3) {
+      ovOn('hub');
+      const picked = CROWD.show(seenIll);
+      await cutOff(350);
+      const ill = await picked;
+      await cutOn(0); CROWD.stop();
+      await flowFor(ill);
+      if (!seenIll.includes(ill.id)) seenIll.push(ill.id);
+      SFX.stat(.5, .7);
+      await glitch(520, 1, byId('flow'));
+      await cutOn(0); SFX.off();
+      await wait(320);
+    }
+    ovOn('hub');
+    const fin = CROWD.finale();
+    await cutOff(350);
+    await fin;
+    SFX.stat(1.3, .9);
+    await glitch(1100, 1.4, byId('hub'));
+    await cutOn(0); CROWD.stop(); SFX.off();
+    await wait(800);
+    finalSearch();
+  }
+  async function finalSearch() {
+    ovOn('intro');
+    await cutOff(0);
+    INTRO.again(async () => {
+      await cutOn(0); ovOn('end');
+      await wait(2200);
+      byId('end').classList.add('in');
+    });
+  }
+  let flowDone = null, flowPush = 0;
+  function flowFor(ill) {
+    const n = seenIll.length + 2, el = $('#flow'), ov = byId('flow');
+    const slot = (k, h) => `<section class="fl-slot"><p class="fl-k">${k}</p><h3>${h}</h3><p>이 자리에 들어갈 내용은 다음에 정합니다.</p><div class="fl-box">[ 다음에 채울 자리 ]</div></section>`;
+    el.innerHTML = `<header class="fl-card"><p class="fl-no">第${'二三四'[n - 2]}話</p><div><h2 class="fl-t">${ill.name}</h2><p class="fl-en">${ill.en}</p></div></header>`
+      + slot('01', '차별 섞인 말 · 사람들의 속마음')
+      + slot('02', '겪는 문제를 보여 주는 인터랙션')
+      + slot('03', '이야기')
+      + `<section class="fl-end"><p class="fl-q">여전히 <i>${PART[ill.id]}</i><br>○○○○ 생각하시나요?</p><button type="button" class="fl-back">[ 다른 사람 찾기 ]</button></section>`;
+    ovOn('flow'); ov.scrollTop = 0; ov.tabIndex = -1; ov.focus({ preventScroll: true });
+    cutOff(300); SFX.boom(.8);
+    flowPush = 0;
+    $('.fl-back', el).addEventListener('click', () => flowDone && flowDone());
+    return new Promise(res => { flowDone = () => { flowDone = null; res(); }; });
+  }
+  function flowWheel(e) {
+    const ov = byId('flow');
+    if (ov.scrollTop + ov.clientHeight >= ov.scrollHeight - 2 && e.deltaY > 0) { flowPush += e.deltaY; if (flowPush > 260 && flowDone) flowDone(); }
+    else flowPush = 0;
+  }
 
   /* ── 시작: 경고 → 비밀번호 → 비하어 콜라주 → 정신병자만 → 타이틀 ── */
   async function collageSeq() {
@@ -356,7 +460,18 @@
 
   requestAnimationFrame(tick);
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h && byId(h)) {
+  if (['still', 'turn', 'hub', 'flow', 'again', 'finale'].includes(h)) {
+    ovOn(null);
+    COLLAGE.ready(NEG.concat(NO, NEG_L, NO_L)).then(async () => {
+      SFX.unlock();
+      if (h === 'still') { startDoc(0); openStill(); return; }
+      if (h === 'turn') { startDoc(0); openStill(); await wait(200); S.y = S.target = maxY(); scrollTo(0, S.y); return turn(); }
+      if (h === 'hub') return hubLoop();
+      if (h === 'flow') { lock(true); await flowFor(CROWD.ILLS[0]); seenIll.push('anx'); await cutOn(0); return hubLoop(); }
+      if (h === 'finale') { seenIll.push('anx', 'dep', 'adhd'); return hubLoop(); }
+      if (h === 'again') { lock(true); return finalSearch(); }
+    });
+  } else if (h && byId(h)) {
     ovOn(null);
     COLLAGE.ready(NEG.concat(NO, NEG_L, NO_L)).then(async () => {
       if (h === 'collage') return collageSeq();
