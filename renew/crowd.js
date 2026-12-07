@@ -8,7 +8,7 @@ window.CROWD = (() => {
   'use strict';
   const RED = '#d4001a';
   const ILLS = [
-    { id: 'anx', name: '불안장애', en: 'ANXIETY DISORDER' },
+    { id: 'anx', name: '범불안장애', en: 'GENERALIZED ANXIETY DISORDER' },
     { id: 'dep', name: '우울증', en: 'DEPRESSION' },
     { id: 'adhd', name: 'ADHD', en: 'ADHD' }
   ];

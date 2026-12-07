@@ -294,14 +294,16 @@
     await wait(320);
     ovOn('collage3');
     const ov = byId('collage3'), st = $('#collage3');
-    for (let i = 0; i < BEATS.length; i++) {
-      const b = BEATS[i];
+    // 세 문구를 한 장으로: ‘그들은 아직도 힘들다’에 세 묶음의 단어를 다 모은다
+    const ONE = [{ hero: BEATS[2].hero, vert: BEATS[2].vert, words: BEATS.flatMap(b => b.words), labels: BEATS.flatMap(b => b.labels) }];
+    for (let i = 0; i < ONE.length; i++) {
+      const b = ONE[i];
       ov.classList.remove('in');
       COLLAGE.build(st, { words: b.words, labels: b.labels, heroText: b.hero, hero: b.hero.join(' '), vert: b.vert, seed: 11 + i * 7 });
       await cutOff(0); SFX.boom(1);
       requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('in')));
-      await wait(2700);
-      const last = i === BEATS.length - 1;
+      await wait(3400);
+      const last = i === ONE.length - 1;
       SFX.stat(last ? 1 : .35, .75);
       await glitch(last ? 900 : 280, last ? 1.3 : 1, ov);
       await cutOn(0); SFX.off();
@@ -313,14 +315,22 @@
   async function meet() {
     ovOn('meet'); const ov = byId('meet'); ov.scrollTop = 0;
     await cutOff(500); SFX.boom(.5);
-    await new Promise(res => $('#meet-go').addEventListener('click', res, { once: true }));
+    // 끝까지 스크롤하면 사람들 사이로 넘어간다(버튼 없음)
+    await new Promise(res => {
+      let push = 0;
+      const atEnd = () => ov.scrollTop + ov.clientHeight >= ov.scrollHeight - 4;
+      const fin = () => { ov.removeEventListener('scroll', onS); ov.removeEventListener('wheel', onW); res(); };
+      const onS = () => { if (atEnd()) setTimeout(() => atEnd() && fin(), 450); };
+      const onW = e => { if (atEnd() && e.deltaY > 0) { push += e.deltaY; if (push > 200) fin(); } else push = 0; };
+      ov.addEventListener('scroll', onS, { passive: true }); ov.addEventListener('wheel', onW, { passive: true });
+    });
     SFX.tick(); await cutOn(200); await wait(250);
   }
 
   const seenIll = [];
   // 타이틀 구도에서 ‘정신’과 ‘병자’ 사이(막대가 있던 자리)
   function band() { const r = $('.hub-poster').getBoundingClientRect(); if (!r.width) return null; return [(r.left + r.width * .352) / innerWidth, (r.left + r.width * .644) / innerWidth]; }
-  const PART = { anx: '불안장애를', dep: '우울증을', adhd: 'ADHD를' };
+  const PART = { anx: '범불안장애를', dep: '우울증을', adhd: 'ADHD를' };
   async function hubLoop() {
     lock(true);
     if (!hubLoop.mounted) { CROWD.mount($('#crowd'), $('#hub-cap')); hubLoop.mounted = true; }

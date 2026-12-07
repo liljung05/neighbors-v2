@@ -109,7 +109,7 @@
 
   function toggle(v) { on = v; panel.hidden = !v; document.documentElement.classList.toggle('emph-on', v); if (v) paint(); else { sel = null; nodes.forEach(n => render(n.dataset.emph)); } }
   document.addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== 'o' || e.target.closest?.('input,textarea,select,[contenteditable=true]')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || !['KeyO','KeyM'].includes(e.code) || e.target.closest?.('input,textarea,select,[contenteditable=true]')) return;
     toggle(!on);
   }, true);
 })();

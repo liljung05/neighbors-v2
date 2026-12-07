@@ -375,7 +375,7 @@
   if (dataModified()) applyData();
   document.addEventListener("keydown",e => {
     if (e.key === "Escape" && panelOpen) {e.stopImmediatePropagation();show(false);return;}
-    if (e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== "o" || e.target.closest?.("input,textarea,select,[contenteditable=true]")) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || !["KeyO","KeyM"].includes(e.code) || e.target.closest?.("input,textarea,select,[contenteditable=true]")) return;
     e.preventDefault();
     if (panelOpen) show(false);
     toggle.hidden = !toggle.hidden;
