@@ -1,8 +1,9 @@
-/* 리뉴얼 장면 엔진 (2차).
-   - 진짜 스크롤: 휠은 부드럽게 따라 움직이고(관성), 손을 떼면 장 경계 근처에서만 자석처럼 붙는다.
-     경계가 화면 안에 보이는 채로 멈추면, 지나온 방향으로 18% 넘게 밀었으면 다음 장으로, 아니면 되돌아간다.
-   - 장 경계가 화면 가운데를 지날 때 잠깐 어두워진다(스크롤과 같이 움직이는 암전).
-   - 인트로·콜라주·블루스크린·끝은 화면 위에 덮는 장(overlay)이고, 그동안은 스크롤을 잠근다.
+/* 리뉴얼 장면 엔진 (4차).
+   - 진짜 스크롤: 휠은 부드럽게 따라 움직인다(관성). 장 사이를 끊어 붙이지 않는다.
+   - 배경은 장마다 따로 칠하지 않고, 화면 뒤 한 장(#bg)의 색이 스크롤에 따라 검정과 흰색 사이를 서서히 오간다.
+   - 그 위에 가려진 비하어 배경(#field)이 전체에 깔리고, 커서 주변 단어만 진해진다(제안1 방식).
+   - 숫자 장(11배·0.7%·50.1%)은 검은 화면의 큰 숫자가 스크롤하는 동안 작아지며 흰 화면의 제목이 된다.
+   - 인트로·콜라주·ERROR·끝은 화면 위에 덮는 장(overlay)이고, 그동안은 스크롤을 잠근다.
    - 주소 뒤 #title, #art11 … 로 그 장부터 시작(검토용). */
 (() => {
   'use strict';
@@ -10,7 +11,7 @@
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const root = document.documentElement;
   const secs = $$('.sec'), byId = id => $(`[data-id="${id}"]`);
-  const veil = $('#veil'), cut = $('#cut'), hudN = $('#hud-n'), live = $('#live');
+  const bg = $('#bg'), cut = $('#cut'), hudN = $('#hud-n'), live = $('#live');
   let calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (calm) root.classList.add('calm');
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -52,11 +53,11 @@
     e.preventDefault();
     if (S.locked) return;
     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
-    if (atPreach() && dy > 4) return breakdown();
     if (atStillEnd() && dy > 4) return turn();
     S.snapping = false; S.lastIn = performance.now();
     if (dy) S.dir = Math.sign(dy);
     S.target = clamp(S.target + dy, 0, maxY());
+    if (atPreach()) breakdown();
   }, { passive: false });
   addEventListener('touchstart', e => { S.touching = true; S.ty = e.touches[0].clientY; S.snapping = false; }, { passive: true });
   addEventListener('touchmove', e => {
@@ -64,7 +65,6 @@
     if (S.locked) { e.preventDefault(); return; }
     const dy = S.ty - e.touches[0].clientY;
     if (Math.abs(dy) > 2) S.dir = Math.sign(dy);
-    if (atPreach() && dy > 24) { e.preventDefault(); breakdown(); }
     if (atStillEnd() && dy > 24) { e.preventDefault(); turn(); }
   }, { passive: false });
   addEventListener('touchend', () => { S.touching = false; S.lastIn = performance.now(); }, { passive: true });
@@ -74,7 +74,6 @@
     if (!down && !up) return;
     e.preventDefault();
     if (S.locked) return;
-    if (down && atPreach()) return breakdown();
     if (down && atStillEnd()) return turn();
     S.dir = down ? 1 : -1; S.snapping = false; S.lastIn = performance.now();
     const step = e.key.startsWith('Arrow') ? innerHeight * .2 : innerHeight * .9;
@@ -83,106 +82,106 @@
   addEventListener('scroll', () => {
     if (S.driving) return;
     S.y = S.target = scrollY; S.lastIn = performance.now(); // 터치·스크롤바로 움직인 경우
+    if (atPreach()) breakdown();
   }, { passive: true });
 
-  function snapTarget() {
-    const vh = innerHeight, y = S.y;
-    let best = null;
-    for (let i = 1; i < secs.length; i++) {
-      const seam = secs[i].offsetTop, p = (seam - y) / vh;
-      if (p <= .003 || p >= .997) continue;
-      const px = Math.min(48, vh * .06);
-      const forward = S.dir > 0 ? (seam - y) < vh - px : (seam - y) < px;
-      best = forward ? seam : seam - vh;
-      break;
-    }
-    return best;
-  }
   function tick(now) {
-    if (!S.locked) {
-      const idle = now - S.lastIn > (S.touching ? 1e9 : 150);
-      if (idle && !S.snapping && Math.abs(S.target - S.y) < 1.5) {
-        const t = snapTarget();
-        if (t !== null && Math.abs(t - S.y) > 1) { S.snapping = true; S.target = clamp(t, 0, maxY()); }
-      }
-    }
-    const k = S.snapping ? .14 : .11;
+    const k = .11;
     const ny = Math.abs(S.target - S.y) < .4 ? S.target : S.y + (S.target - S.y) * k;
     if (ny !== S.y || Math.abs(scrollY - ny) > .5) { S.y = ny; S.driving = true; scrollTo(0, ny); requestAnimationFrame(() => { S.driving = false; }); }
-    if (S.snapping && S.y === S.target) S.snapping = false;
     frame();
+    if (atPreach()) breakdown();
     requestAnimationFrame(tick);
   }
 
-  /* ── 매 프레임: 암전 띠, 현재 장, 실 ── */
-  let cur = null;
-  function frame() {
-    const vh = innerHeight, y = S.y;
-    let v = 0;
-    for (let i = 1; i < secs.length; i++) {
-      const p = (secs[i].offsetTop - y) / vh;
-      if (p > -.1 && p < 1.1) v = Math.max(v, Math.pow(clamp(1 - Math.abs(p - .5) / .3, 0, 1), 1.4));
-    }
-    veil.style.opacity = v.toFixed(3);
-    const mid = y + vh * .5;
-    const c = secs.find(s => s.offsetTop <= mid && s.offsetTop + s.offsetHeight > mid) || secs[0];
-    if (c !== cur) { const prev = cur; cur = c; enter(c, prev); }
-    root.classList.toggle('on-paper', c.classList.contains('sl-long') && y > c.offsetTop + 40 && y < c.offsetTop + c.offsetHeight - vh - 2);
-    // 들어온 장은 ‘in’, 화면에서 완전히 사라지면 되감는다
-    secs.forEach(s => {
-      const top = s.offsetTop - y, bot = top + s.offsetHeight;
-      if (bot < -2 || top > vh + 2) { if (s.classList.contains('in') || s.classList.contains('done')) reset(s, top > vh); }
-    });
-    // 큰 숫자 → 제목: 장 윗변에 닿으면 줄어든다
-    if (cur.dataset.from && cur.classList.contains('pre') && ((Math.abs(cur.offsetTop - y) < 3 && !S.touching) || y - cur.offsetTop > vh * .3)) shrink(cur);
-    if (cur.dataset.id === 'art11' || Math.abs(byId('art11').offsetTop - y) < vh * 1.5) drawThreads();
+  /* ── 매 프레임: 배경색, 숫자 장, 현재 장, 배경 단어 ── */
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const bgOf = s => (s.dataset.bg || '1').split(',').map(Number);
+  function stageP(s, y) {
+    const st = s._stage || (s._stage = $('.stage', s));
+    if (!st) return 1;
+    return clamp((y - (s.offsetTop + st.offsetTop)) / Math.max(1, st.offsetHeight - innerHeight), 0, 1);
   }
-  function reset(s, below) {
-    s.classList.remove('in');
-    if (s.dataset.from && below) prime(s);
-    if (s.dataset.id === 'big07') s.classList.remove('done');
+  // 숫자 장: 처음 12%는 검정 그대로, 12–72% 동안 흰색으로
+  const inside = (s, y) => { const v = bgOf(s); return v.length < 2 ? v[0] : v[0] + (v[1] - v[0]) * sm(.12, .72, stageP(s, y)); };
+  let cur = null, lastV = -1;
+  const shown = () => secs.filter(s => !s.hidden);
+  function frame() {
+    const vh = innerHeight, y = S.y, mid = y + vh * .5, vis = shown();
+    // 배경색: 장 안의 색. 장 경계 ±40% 화면 안에서는 두 색을 섞는다
+    const c = vis.find(s => s.offsetTop <= mid && s.offsetTop + s.offsetHeight > mid) || vis[0];
+    let v = inside(c, y);
+    const B = vh * .4;
+    for (let i = 1; i < vis.length; i++) {
+      const T = vis[i].offsetTop;
+      if (Math.abs(mid - T) < B) { const a = bgOf(vis[i - 1]), b = bgOf(vis[i]); v = a[a.length - 1] + (b[0] - a[a.length - 1]) * sm(T - B, T + B, mid); break; }
+    }
+    if (Math.abs(v - lastV) > .002) {
+      lastV = v; const g = Math.round(v * 255);
+      bg.style.background = `rgb(${g},${g},${g})`;
+      root.style.setProperty('--night', (1 - v).toFixed(3));
+      root.classList.toggle('dark', v < .5);
+    }
+    // 숫자 장: 큰 숫자 → 제목
+    for (const s of vis) {
+      if (!s.classList.contains('sl-stat')) continue;
+      const top = s.offsetTop - y; if (top > vh || top + s.offsetHeight < 0) continue;
+      const p = stageP(s, y), num = s._num || (s._num = $('.num span', s)), sub = s._sub || (s._sub = $('.pin .sub', s));
+      const big = parseFloat(getComputedStyle(num).fontSize), fin = clamp(innerWidth * .075, 56, 132);
+      const e = ease(clamp((p - .1) / .62, 0, 1)), k = 1 + (Math.min(1, fin / big) - 1) * e;
+      num.style.transform = `translateY(${(-e * Math.min(vh * .07, 60)).toFixed(1)}px) scale(${k.toFixed(4)},${(k * 1.06).toFixed(4)})`;
+      const iv = Math.round((1 - inside(s, y)) * 255);
+      num.style.color = `rgb(${iv},${iv},${iv})`;
+      const so = clamp((p - .58) / .22, 0, 1);
+      sub.style.opacity = so.toFixed(3); sub.style.transform = `translateY(${((1 - so) * 16).toFixed(1)}px)`;
+    }
+    if (c !== cur) { const prev = cur; cur = c; enter(c, prev); }
+    root.classList.toggle('on-paper', v > .5 && !c.classList.contains('sl-title'));
+    secs.forEach(s => { const top = s.offsetTop - y, bot = top + s.offsetHeight; if (bot < -2 || top > vh + 2) s.classList.remove('in'); });
+    fieldTick(y);
   }
   function enter(s, prev) {
-    const id = s.dataset.id;
-    const n = secs.indexOf(s);
-    hudN.textContent = `${String(n + 1).padStart(2, '0')} / ${String(secs.length).padStart(2, '0')}`;
+    const id = s.dataset.id, vis = shown(), n = vis.indexOf(s);
+    hudN.textContent = `${String(n + 1).padStart(2, '0')} / ${String(vis.length).padStart(2, '0')}`;
     root.dataset.slide = id;
-    root.classList.toggle('hud-dark', s.classList.contains('sl-big'));
     live.textContent = s.getAttribute('aria-label') || $('h2', s)?.textContent || '';
-    if (s.dataset.from && s.classList.contains('pre')) { /* 줄어들기는 윗변에 닿았을 때 */ }
-    else s.classList.add('in');
-    if (s.classList.contains('sl-big')) SFX.boom(.5);
-    if (id === 'ep1') SFX.boom(.32);
-    if (id === 'big07' && !s.classList.contains('done') && (!prev || secs.indexOf(prev) < n)) autoPass(s);
+    s.classList.add('in');
+    if (s.classList.contains('sl-stat') && (!prev || secs.indexOf(prev) < secs.indexOf(s))) SFX.boom(.5);
   }
+  /* 장 안의 문단·사진은 화면에 들어올 때 하나씩 나타난다 */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .15 });
+  $$('.art > *, .preach-col > *').forEach(el => { el.classList.add('rv'); io.observe(el); });
 
-  /* 0.7%: 2초 보여 준 뒤 스스로 다음 장으로 */
-  async function autoPass(s) {
-    s.classList.add('done');
-    S.target = s.offsetTop; S.snapping = true; lock(true);
-    await wait(2300);
-    S.dir = 1; S.target = byId('art07').offsetTop; S.snapping = true;
-    while (Math.abs(S.y - S.target) > 1) await wait(30);
-    lock(false);
+  /* ── 가려진 비하어 배경(제안1): 줄마다 다른 속도로 흐르고, 커서 주변 단어가 진해진다 ── */
+  const field = $('#field'), FL = [$('.fl-base', field), $('.fl-lit', field)];
+  const WF = '정신○자 ps○cho 미○놈 lun○tic 미○년 nut○ase 또○이 cr○zy 싸○코 lo○ny 돌○이 미○광이 気○い 頭が○かしい 瘋○ 神○病 ci○glé ta○é di○gue lo○o chi○lado Bek○oppter Spi○ner pa○zo ma○uco do○do'.split(' ');
+  let frows = [];
+  function buildField() {
+    const you = (window.NB_TYPED || '').slice(0, 12).replace(/[<>&]/g, '');
+    const count = Math.ceil(innerHeight / Math.max(34, innerHeight * .083)) + 1;
+    frows = []; FL.forEach(l => l.replaceChildren());
+    for (let r = 0; r < count; r++) {
+      const order = WF.map((w, k) => [Math.sin((k + 1) * 91.7 + r * 13.37) * 1e4 % 1, w]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+      const seq = []; for (let k = 0; k < 22; k++) seq.push(order[k % order.length]);
+      const yk = new Set(); if (you) [3 + (r % 4), 12 + (r % 5)].forEach(q => { seq[q] = you; yk.add(q); });
+      const html = seq.map((w, k) => `<span${yk.has(k) ? ' class="you"' : ''} style="--gap:${2.2 + ((r * 3 + k * 5) % 4) * .9}em">${w}</span>`).join('');
+      const els = FL.map(l => { const row = document.createElement('div'); row.className = 'fr-row'; row.style.top = `${(r + .35) * (100 / (count - .6))}%`; row.innerHTML = html + html + html; l.append(row); return row; });
+      frows.push({ els, speed: (.05 + ((r * 37) % 9) / 70) * (r % 2 ? -1 : 1), width: 0, off: (r * 131) % 400 });
+    }
+    requestAnimationFrame(() => frows.forEach(f => { f.width = f.els[0].scrollWidth / 3; }));
   }
-
-  /* 큰 숫자가 작아져 제목 자리로: 들어오는 동안은 큰 숫자가 화면 가운데에 있다가, 장이 자리 잡으면 줄어든다 */
-  function prime(s) {
-    const num = $('.num span', s), big = $(`[data-id="${s.dataset.from}"] .big span`);
-    s.classList.add('pre'); s.classList.remove('in');
-    num.style.transition = 'none'; num.style.transform = '';
-    const r = num.getBoundingClientRect(), sr = s.getBoundingClientRect();
-    const k = parseFloat(getComputedStyle(big).fontSize) / parseFloat(getComputedStyle(num).fontSize);
-    const dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight / 2 - (r.top - sr.top + r.height / 2);
-    num.style.transform = `translate(${dx}px,${dy}px) scale(${k},${k * 1.08})`;
+  let fieldT = 0;
+  function fieldTick(y) {
+    fieldT += .25;
+    for (const f of frows) {
+      if (!f.width) continue;
+      let x = -((y * Math.abs(f.speed) + fieldT * .6 + f.off) % f.width); if (f.speed < 0) x = -f.width - x;
+      const tr = `translate3d(${x.toFixed(1)}px,0,0)`; f.els[0].style.transform = tr; f.els[1].style.transform = tr;
+    }
   }
-  function shrink(s) {
-    const num = $('.num span', s);
-    s.classList.remove('pre'); s.classList.add('shrinking');
-    num.getBoundingClientRect();
-    num.style.transition = 'transform 1.05s cubic-bezier(.75,0,.15,1)'; num.style.transform = '';
-    setTimeout(() => { s.classList.remove('shrinking'); s.classList.add('in'); num.style.transition = ''; }, 760);
-  }
+  addEventListener('pointermove', e => { field.style.setProperty('--mx', e.clientX + 'px'); field.style.setProperty('--my', e.clientY + 'px'); }, { passive: true });
+  addEventListener('resize', () => buildField());
 
   /* ── 타이틀 ── */
   const GLYPHS = [['a', 19.67, 28.47, 14.35, 43.27], ['b', 5.09, 54.1, 15.7, 18.64], ['c', 4.79, 28.4, 12.04, 26.73], ['d', 14.82, 27.31, 6.38, 19.76], ['e', 29.68, 27.59, 4.01, 20.74], ['right', 65.42, 27.59, 29.79, 45.55]];
@@ -192,19 +191,6 @@
   $$('.sl-title .ph').forEach(h => { h.innerHTML = glyphHTML(GAP); });
   $$('.sl-title .it').forEach(t => { const l = parseFloat(t.style.left); t.style.left = (l + (l < 50 ? GAP : -GAP)).toFixed(2) + '%'; });
   $$('.hub-poster .ph').forEach(h => { h.innerHTML = glyphHTML(0); });
-  const WF = '정신○자 ps○cho 미○놈 lun○tic 미○년 nut○ase 또○이 cr○zy 싸○코 lo○ny 돌○이 気○い 頭が○かしい 瘋○ 神○病 ci○glé ta○é di○gue lo○o chi○lado Bek○oppter Spi○ner pa○zo ma○uco do○do'.split(' ');
-  function wordfield() {
-    const wf = $('.sl-title .wf'), you = (window.NB_TYPED || '').slice(0, 12).replace(/[<>&]/g, '');
-    const rows = Math.ceil(innerHeight / Math.max(34, innerHeight * .083)) + 1;
-    let html = '';
-    for (let r = 0; r < rows; r++) {
-      const seq = WF.map((w, k) => [Math.sin((k + 1) * 91.7 + r * 13.37) * 1e4 % 1, w]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 16);
-      if (you) { seq[3 + (r % 4)] = `<b>${you}</b>`; seq[11 + (r % 3)] = `<b>${you}</b>`; }
-      const line = seq.join('<i></i>');
-      html += `<div class="wf-row" style="--sp:${70 + (r * 37) % 50}s;--dir:${r % 2 ? 1 : -1}"><span>${line}<i></i></span><span>${line}<i></i></span></div>`;
-    }
-    wf.innerHTML = html;
-  }
   addEventListener('pointermove', e => {
     if (root.dataset.slide !== 'title') return;
     root.style.setProperty('--cx', (e.clientX / innerWidth - .5).toFixed(3));
@@ -227,79 +213,35 @@
   });
   if (matchMedia('(hover: none)').matches) $$('.cap-do').forEach(c => c.textContent = '눌러 보세요');
 
-  /* 사진을 잇는 실: 스크롤할수록 그어진다 */
-  const art11 = $('.art11'), svg = $('.threads', art11), paths = $$('path', svg), cards = $$('.ph-card', art11);
-  let segs = [];
-  function threads() {
-    const base = art11.getBoundingClientRect();
-    svg.setAttribute('width', base.width); svg.setAttribute('height', art11.offsetHeight);
-    segs = paths.map((p, i) => {
-      const a = cards[i].querySelector('.pc-img').getBoundingClientRect(), b = cards[i + 1].querySelector('.pc-img').getBoundingClientRect();
-      const lr = a.left < b.left;
-      const ax = a.left - base.left + a.width * (lr ? .78 : .22), ay = a.top - base.top + a.height * .62;
-      const bx = b.left - base.left + b.width * (lr ? .3 : .7), by = b.top - base.top + b.height * .38;
-      const my = (ay + by) / 2;
-      p.setAttribute('d', `M${ax.toFixed(1)} ${ay.toFixed(1)} C${ax.toFixed(1)} ${(my + (by - ay) * .2).toFixed(1)} ${bx.toFixed(1)} ${(my - (by - ay) * .25).toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`);
-      const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
-      return { p, len, ay, by };
-    });
-  }
-  function drawThreads() {
-    if (!segs.length) return;
-    const top = art11.getBoundingClientRect().top, vh = innerHeight;
-    for (const s of segs) { const prog = clamp((vh * .78 - top - s.ay) / (s.by - s.ay), 0, 1); s.p.style.strokeDashoffset = (s.len * (1 - prog)).toFixed(1); }
-  }
-
-  /* ── 칸 그림 ── */
+  /* ── 0.7%: 범죄자 1,000명 아이소타입 ── */
   (() => {
-    const w1 = $('.w1000 .cells'), red = new Set();
+    const el = $('.iso-crowd'), red = new Set();
     let s = 11; while (red.size < 7) { s = (s * 9301 + 49297) % 233280; red.add(Math.floor(s / 233280 * 1000)); }
-    w1.innerHTML = Array.from({ length: 1000 }, (_, i) => `<i${red.has(i) ? ' class="r"' : ''} style="--n:${i}"></i>`).join('');
-    $('.w100 .cells').innerHTML = Array.from({ length: 100 }, (_, i) => `<i class="${i < 50 ? 'r' : i === 50 ? 'r p' : ''}" style="--n:${i}"></i>`).join('');
+    el.innerHTML = Array.from({ length: 1000 }, (_, i) => `<i${red.has(i) ? ' class="r"' : ''} style="--n:${i}"></i>`).join('');
   })();
 
-  /* ── 깨짐: 설교 → 블루스크린 → '차별 없다' → 암전 ── */
+  /* ── 깨짐: 한참 이어지는 설교 → ERROR → '차별 없다' → 암전 ── */
   const NO = ['아직도 정신질환 차별이 있어?', '요즘 누가 차별해', '다 옛날 얘기지', '우리 회사엔 그런 거 없어', '편견 없어요', '나는 괜찮던데?', '차별이 아니라 구분이지', '요즘은 다 이해해 줘', '차별 없음', '그건 네가 예민한 거야', '다들 힘들어', '조심하는 거지', '이제 그런 사회 아니야', '누가 뭐래?', '괜한 피해의식', '差別なんてない', '没有歧视', '평등한 세상', '그런 거 없어', '요즘 세상에', '신경 안 써', '다 똑같은 사람이지', 'みんな平等', '차별은 옛말', '정신과 다니는 게 뭐 어때서'];
   const NO_L = ['NO DISCRIMINATION', 'ALL EQUAL', 'CASE CLOSED', 'NOT AN ISSUE', 'IT’S FINE', 'NO PROBLEM', 'RESOLVED', 'EQUAL-01'];
   const NEG = ['병역기피자', '정신병자', '병신', 'キチガイ', '의지부족', '神经病', '정신병호소인', '군대째는놈', '정신병자', 'メンヘラ', '미친놈', '疯子', '또라이', '싸이코', '気違い', '정신병자', '꾀병', '나약해', '精神病', '관종', '정신이상자', '頭おかしい', '핑계', '유리멘탈', '정신병자', '脑残', '의지박약', '돌아이', '精神異常者', '정신병원 가라', '미친년', '疯婆子'];
   const NEG_L = ['PSYCHO', 'LUNATIC', 'NUTJOB', 'MANIAC', 'SCHIZO', 'MENTAL CASE', 'INSANE', 'SUBJECT-07', 'TEST CASE', 'CRAZY', 'NUT-CASE', 'PSYCHO-01'];
 
   let broken = false;
-  const atPreach = () => cur && cur.dataset.id === 'preach' && Math.abs(S.y - cur.offsetTop) < 4 && !broken;
+  // 설교를 화면 1.3장만큼 읽어 내려가면 깨진다(아래로는 한참 더 이어져 보인다)
+  const atPreach = () => !broken && !S.locked && cur && cur.dataset.id === 'preach' && S.y > cur.offsetTop + innerHeight * 1.6;
   async function breakdown() {
     if (broken) return; broken = true; lock(true);
     SFX.stat(.9, .75);
     await glitch(750, 1);
-    const b = $('#bsod');
-    b.innerHTML = `<pre class="bs-text">A fatal exception 0E has occurred at 0028:C0011E36 in VXD NEIGHBORS(01)
-+ 00010E36. The current application will be terminated.
-
-*  치명적 오류: 차별을(를) 찾을 수 없습니다.
-*  Press any key to terminate the current application.
-*  Press CTRL+ALT+DEL again to restart your computer. You will
-   lose any unsaved information in all applications.</pre>`;
+    // 에반게리온 경보 타이포처럼 영어 ERROR만 화면 가득
     ovOn('bsod');
-    const win = p => `<div class="err" style="--x:${p.x}px;--y:${p.y}px"><p class="err-h"><span>ERROR</span><i>×</i></p><div class="err-b"><b>✕</b><p><strong>ERROR</strong><small>0x0000004F · NO_DISCRIMINATION_FOUND</small></p></div><p class="err-f"><span>확인</span></p></div>`;
-    const W = innerWidth, H = innerHeight, ew = Math.min(320, W * .78), eh = 130;
-    b.insertAdjacentHTML('beforeend', win({ x: (W - ew) / 2, y: (H - eh) / 2 })); SFX.ping(0);
-    await wait(220);
-    const t0 = performance.now(); let n = 0;
-    await new Promise(res => {
-      const step = now => {
-        const p = (now - t0) / 1000, want = Math.floor(Math.pow(Math.min(p, 1), 1.6) * 260);
-        let html = '';
-        while (n < want) {
-          n++;
-          const lane = Math.floor(n / 40), k = n % 40;
-          html += win(n < 120 ? { x: (40 + lane * 90 + k * 14) % Math.max(1, W - ew), y: (30 + k * 14 + lane * 20) % Math.max(1, H - eh) } : { x: Math.random() * (W - ew * .6) - ew * .2, y: Math.random() * (H - eh * .5) - eh * .2 });
-          if (n % 6 === 0) SFX.ping(n);
-        }
-        if (html) b.insertAdjacentHTML('beforeend', html);
-        p < 1 ? requestAnimationFrame(step) : res();
-      };
-      requestAnimationFrame(step);
-    });
-    await wait(80);
+    const er = COLLAGE.build($('#bsod'), { words: ['ERROR'], labels: ['ERROR'], vert: 'ERROR', seed: 9, dark: true, accent: .16 });
+    let n = 0; const t0 = performance.now();
+    while (performance.now() - t0 < 1500) { SFX.ping(n++); await wait(55 + Math.random() * 40); }
+    await wait(200);
+    SFX.stat(.7, .8);
+    await glitch(420, 1.2, byId('bsod'));
+    er.stop();
     await cutOn(0); SFX.off();
     await wait(1000);
     ovOn('collage2');
@@ -432,7 +374,7 @@
     else flowPush = 0;
   }
 
-  /* ── 시작: 경고 → 비밀번호 → 비하어 콜라주 → 정신병자만 → 타이틀 ── */
+  /* ── 시작: 비밀번호 → 비하어 콜라주 → 타이틀 ── */
   async function collageSeq() {
     const stage = $('#collage1');
     await cutOn(0);
@@ -446,17 +388,13 @@
     await wait(3000);
     await cutOn(0); SFX.tick();
     await wait(380);
-    byId('collage').classList.add('only');
-    await cutOff(0);
-    await wait(1000);
     await cutOn(120);
     await wait(420);
     ovOn(null); startDoc();
     await cutOff(600);
   }
   function startDoc(at = 0) {
-    wordfield(); threads();
-    secs.forEach(s => { if (s.dataset.from) prime(s); });
+    buildField();
     S.y = S.target = at; scrollTo(0, at); cur = null;
     lock(false);
   }
@@ -464,8 +402,9 @@
   INTRO.run(() => collageSeq());
   const fontsReady = Promise.race([Promise.all([
     document.fonts.load('700 22px "Galmuri11"', 'PASSWORD를 입력하세요 hint: 당신이 생각하는 정신병자 NEIGHBORS ENTER 확인 이 작품에는 깜빡이는 빛과 큰 소리가 있습니다'),
-    document.fonts.load('400 22px "Galmuri11"', '이 작품에는 깜빡이는 빛과 큰 소리가 있습니다. 소리를 켜고, 화면을 크게 해서 보세요. SUBJECT DATABASE'),
-    document.fonts.load('900 60px "Noto Serif JP"', '警報EMERGENCY')
+    document.fonts.load('400 22px "Galmuri11"', 'hint: 당신이 생각하는 정신병자 SUBJECT DATABASE'),
+    document.fonts.load('300 40px "Noto Sans KR"', 'PASSWORD를 입력하세요'),
+    document.fonts.load('900 60px "Noto Serif"', 'ERROR')
   ]), wait(2500)]);
   addEventListener('nb:begin', () => COLLAGE.ready(NEG.concat(NO, NEG_L, NO_L, ['차별은 없다'])));
   const calmB = $('#gate-calm');
@@ -474,7 +413,6 @@
   const mute = $('#mute');
   const paintMute = () => { mute.textContent = SFX.muted ? 'SOUND OFF' : 'SOUND ON'; mute.setAttribute('aria-pressed', String(SFX.muted)); };
   mute.addEventListener('click', () => { SFX.setMuted(!SFX.muted); paintMute(); }); paintMute();
-  addEventListener('resize', () => { if (!S.locked) { threads(); } });
 
   requestAnimationFrame(tick);
   const h = decodeURIComponent(location.hash.slice(1));
@@ -491,13 +429,12 @@
       if (h === 'again') { lock(true); return finalSearch(); }
     });
   } else if (h && byId(h)) {
-    ovOn(null);
+    ovOn(null); SFX.unlock();
     COLLAGE.ready(NEG.concat(NO, NEG_L, NO_L)).then(async () => {
       if (h === 'collage') return collageSeq();
       if (h === 'bsod' || h === 'collage2' || h === 'end') { startDoc(byId('preach').offsetTop); await wait(300); return breakdown(); }
       startDoc(byId(h).offsetTop);
-      if (byId(h).dataset.from) shrink(byId(h));
     });
-  } else fontsReady.then(() => INTRO.showGate());
+  } else fontsReady.then(() => INTRO.boot());
   window.NB = { glitch, S };
 })();

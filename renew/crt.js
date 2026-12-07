@@ -175,7 +175,8 @@ window.INTRO = (() => {
     frameBase(c, W, H, P);
     const cx = W / 2, cy = H * .4;
     const k = W >= 11 * P * 2 * 14 ? 2 : 1, big = 11 * P * k;
-    c.textAlign = 'center'; c.fillStyle = INK; c.font = px(big, true);
+    // 제목은 얇은 고딕(Noto Sans KR 300). 브라운관 번짐 속에서도 가늘게 보인다
+    c.textAlign = 'center'; c.fillStyle = INK; c.font = `300 ${Math.round(big * 1.12)}px "Noto Sans KR",sans-serif`;
     c.fillText(TITLE.slice(0, shownTitle), cx, cy);
     c.font = px(11 * P); c.fillStyle = DIM;
     c.fillText(HINT.slice(0, shownHint), cx, cy + big * .7 + 12 * P);
@@ -204,11 +205,13 @@ window.INTRO = (() => {
     const by = H * .29, bandH = H * .42, fs = Math.min(bandH * .48, W * .2);
     c.globalAlpha = Math.floor(t * 3.2) % 2 === 0 ? 1 : .55;
     c.fillStyle = '#ff1e0e'; c.strokeStyle = '#ff1e0e'; c.lineWidth = Math.max(1.5, H / 360);
-    const bw = fs * 2.3, bh = fs * 1.16, bx = W / 2 - bw / 2, bby = by + bandH * .08;
+    const bw = fs * 2.5, bh = fs * 1.16, bx = W / 2 - bw / 2, bby = by + bandH * .08;
     c.strokeRect(bx, bby, bw, bh);
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = `900 ${fs}px "Noto Serif JP","Noto Serif KR",serif`; c.fillText('警報', W / 2, bby + bh / 2 + fs * .03);
-    c.font = `900 ${fs * .32}px "Noto Serif JP",serif`; c.fillText('EMERGENCY', W / 2, bby + bh + fs * .3);
+    c.save(); c.translate(W / 2, bby + bh / 2 + fs * .04); c.scale(.62, 1.08);
+    c.font = `900 ${fs * 1.02}px "Noto Serif","Times New Roman",serif`; c.fillText('ERROR', 0, 0); c.restore();
+    c.save(); c.translate(W / 2, bby + bh + fs * .3); c.scale(.62, 1);
+    c.font = `900 ${fs * .32}px "Noto Serif","Times New Roman",serif`; c.fillText('ERROR ERROR ERROR ERROR ERROR', 0, 0); c.restore();
     c.globalAlpha = 1;
     c.font = px(11 * CRT.L.P, true); c.fillText('PASSWORD NOT CORRECT', W / 2, bby + bh + fs * .66);
   }
@@ -234,6 +237,21 @@ window.INTRO = (() => {
 
   let ready = false;
   async function showGate() { host.classList.add('gate-on'); CRT.setScene(gate); CRT.start(); await CRT.on(); ready = true; }
+  /* 경고 화면 없이 바로 비밀번호 화면으로 켠다. 소리는 첫 키 입력·첫 터치에서 열린다 */
+  async function boot() {
+    if (stage !== 'gate') return;
+    stage = 'boot';
+    CRT.setCalm(document.documentElement.classList.contains('calm'));
+    window.dispatchEvent(new Event('nb:begin'));
+    CRT.setScene(prompt); CRT.start();
+    host.classList.add('gate-on');
+    SFX.on(); SFX.hum(true);
+    await CRT.on();
+    for (let i = 1; i <= TITLE.length; i++) { shownTitle = i; SFX.key(); await wait(50); }
+    await wait(120);
+    for (let i = 1; i <= HINT.length; i++) { shownHint = i; if (i % 2) SFX.key(); await wait(26); }
+    stage = 'input'; input.value = ''; input.focus({ preventScroll: true });
+  }
   async function begin(calm) {
     if (stage !== 'gate') return;
     stage = 'boot'; host.classList.remove('gate-on');
@@ -254,7 +272,7 @@ window.INTRO = (() => {
     if (mode === 2) return submit2();
     typed = input.value.trim();
     if (!typed) { msg = '입력하세요'; shake.v = .5; SFX.enter(); return; }
-    stage = 'judge'; input.blur(); SFX.enter();
+    stage = 'judge'; input.blur(); SFX.enter(); host.classList.remove('gate-on');
     window.NB_TYPED = typed;
     await wait(240);
     if (isNeg(typed)) await negative(); else await reject();
@@ -358,5 +376,5 @@ window.INTRO = (() => {
     CRT.setScene(black); CRT.reset();
     stage = 'done'; CRT.stop(); done && done(v);
   }
-  return { run(cb) { done = cb; }, showGate, begin, again, get stage() { return stage; } };
+  return { run(cb) { done = cb; }, showGate, boot, begin, again, get stage() { return stage; } };
 })();
