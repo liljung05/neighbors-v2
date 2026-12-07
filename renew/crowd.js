@@ -18,7 +18,7 @@ window.CROWD = (() => {
   const low = document.createElement('canvas'), lc = low.getContext('2d');
   const wl = document.createElement('canvas'), wc = wl.getContext('2d');
   let cv, c, cap, W = 0, H = 0, dpr = 1, P = 4, LW = 0, LH = 0, figs = [], raf = 0, t0 = 0, lastT = 0;
-  let mouse = { x: -999, y: -999, on: false }, hot = null, mode = 'off', pick = null, zoom = null, resolveShow = null, seen = new Set();
+  let band = null, mouse = { x: -999, y: -999, on: false }, hot = null, mode = 'off', pick = null, zoom = null, resolveShow = null, seen = new Set();
   const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const easeIn = x => x * x * x;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -161,18 +161,21 @@ window.CROWD = (() => {
   function layout() {
     W = innerWidth; H = innerHeight; dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    const portrait = H > W * 1.05, cols = portrait ? 4 : W < 1000 ? 5 : 6, rows = portrait ? 5 : 3;
-    P = Math.max(2, Math.floor(Math.min(H / (rows * 44 + 26), W / (cols * 30))));
+    const portrait = H > W * 1.05, inBand = !!band && !portrait;
+    const AX = inBand ? band[0] * W : 0, AW = inBand ? (band[1] - band[0]) * W : W;
+    const cols = inBand ? 3 : portrait ? 4 : W < 1000 ? 5 : 6, rows = inBand ? 5 : portrait ? 5 : 3;
+    P = Math.max(2, Math.floor(Math.min(H / (rows * 44 + 26), AW / (cols * 27))));
     LW = Math.ceil(W / P); LH = Math.ceil(H / P); low.width = LW; low.height = LH;
-    const R = rnd(29), n = cols * rows, rowH = (LH - 22) / rows;
+    const R = rnd(29), n = cols * rows, rowH = (LH - 22) / rows, ox = AX / P, aw = AW / P;
     const slots = [];
     for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
-      const cw = LW / cols, off = (r % 2 ? 1 : -1) * (portrait ? .1 : .22) * cw;
-      slots.push({ x: clamp(Math.round(cw * (k + .5) + off + (R() - .5) * cw * (portrait ? .12 : .22)), 13, LW - 13), y: Math.round(6 + rowH * (r + 1) - 2 + (R() - .5) * 3), r, k });
+      const cw = aw / cols, off = (r % 2 ? 1 : -1) * (portrait || inBand ? .1 : .22) * cw;
+      slots.push({ x: clamp(Math.round(ox + cw * (k + .5) + off + (R() - .5) * cw * (portrait || inBand ? .12 : .22)), Math.round(ox) + 11, Math.round(ox + aw) - 11), y: Math.round(6 + rowH * (r + 1) - 2 + (R() - .5) * 3), r, k });
     }
-    if (!figs.length) {
+    if (figs.length !== slots.length) {
+      figs = [];
       // 멀쩡해 보이는 넷: 가장자리를 피해 줄마다 흩어 둔다
-      const inner = slots.map((s, i) => i).filter(i => slots[i].k > 0 && slots[i].k < cols - 1);
+      const inner = slots.map((s, i) => i).filter(i => cols <= 3 || (slots[i].k > 0 && slots[i].k < cols - 1));
       const pickN = []; let guard = 0;
       while (pickN.length < 4 && guard++ < 400) { const i = inner[Math.floor(R() * inner.length)]; if (!pickN.some(j => Math.abs(slots[j].r - slots[i].r) + Math.abs(slots[j].k - slots[i].k) < 2)) pickN.push(i); }
       const ills = ['anx', 'dep', 'adhd', null];
@@ -231,7 +234,7 @@ window.CROWD = (() => {
       if (p >= 1 && !zoom.done) { zoom.done = true; zoom.res(); }
     }
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+    c.clearRect(0, 0, W, H);
     c.save();
     if (cam !== 1) { c.translate(cx, cy); c.scale(cam, cam); c.translate(-cx, -cy); }
     c.imageSmoothingEnabled = false;
@@ -330,8 +333,8 @@ window.CROWD = (() => {
   }
   function stop() { cancelAnimationFrame(raf); raf = 0; mode = 'off'; }
   /* 허브를 보여 주고, 고른 병을 돌려준다 */
-  function show(checked) {
-    seen = new Set(checked || []);
+  function show(checked, opt = {}) {
+    seen = new Set(checked || []); band = opt.band || null;
     layout();
     zoom = null; pick = null; hot = null;
     figs.forEach(f => { f.frozen = null; f.turn = 0; f.still = false; });
@@ -340,8 +343,8 @@ window.CROWD = (() => {
     return new Promise(res => { resolveShow = res; });
   }
   /* 다 보고 난 뒤: 넷만 남아 정면 */
-  async function finale() {
-    seen = new Set(ILLS.map(x => x.id));
+  async function finale(opt = {}) {
+    seen = new Set(ILLS.map(x => x.id)); band = opt.band || band;
     layout(); zoom = null; pick = null; mode = 'finale'; mouse.on = false;
     figs.forEach(f => { f.frozen = null; f.turn = 0; });
     if (cap) cap.innerHTML = '';

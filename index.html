@@ -5,8 +5,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&family=Noto+Serif+JP:wght@900&family=Noto+Serif+SC:wght@900&family=Noto+Serif:wght@800&display=swap" rel="stylesheet">
 <link rel="preload" href="assets/fonts/Galmuri11-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="renew/renew.css?v=3">
-<link rel="stylesheet" href="editor.css?v=3">
+<link rel="stylesheet" href="renew/renew.css?v=4">
+<link rel="stylesheet" href="editor.css?v=4">
 </head>
 <body>
 <main id="doc">
@@ -32,8 +32,18 @@
     <div class="ph above"></div><div class="ph below"></div>
     <div class="pm"><span class="it" style="left:8.7%">우리가</span><span class="it" style="left:17.34%">미</span><span class="it" style="left:21.72%">워하는</span><span class="it" style="left:68.02%">우리의</span><span class="it" style="left:77.03%">이</span><span class="it" style="left:82.65%">웃</span><span class="it" style="left:87.14%">들</span></div>
   </div>
-  <p class="mast" data-edit="타이틀 · 상단 표기">정신장애인 차별에 관한 인터랙티브 저널</p>
+  <p class="mast" data-edit="타이틀 · 상단 표기">첫 발병부터 첫 도움까지 × 질환별 삶에 끼치는 부정적 영향</p>
   <p class="hint-scroll" aria-hidden="true">SCROLL</p>
+</section>
+
+<!-- 2-2 · 친한 친구나 애인이 (제안1) -->
+<section class="sec scene sl-ask" data-id="ask" data-frame="ask" aria-labelledby="ask-title">
+  <div class="ask" data-edit="질문 · 독자의 답">
+    <p class="ask-k">주변 사람들에게 묻기 전에, 당신에게 먼저</p>
+    <h2 id="ask-title" class="ask-q">친한 친구나 애인이<br>정신질환 진단을 받았다면?</h2>
+    <div class="ask-chips" role="group" aria-label="하나 고르기"><button type="button" aria-pressed="false">괜찮다</button><button type="button" aria-pressed="false">질환에 따라 다르다</button><button type="button" aria-pressed="false">솔직히 좀 그렇다</button><button type="button" aria-pressed="false">모르겠다</button></div>
+    <p class="ask-note" aria-live="polite">고른 답은 마지막에 다시 보여 준다. 저장하거나 보내지 않는다.</p>
+  </div>
 </section>
 
 <!-- 3 · 11배 (크게) -->
@@ -184,8 +194,32 @@
   <div class="col-stage" id="collage3"></div>
 </section>
 
+<!-- 13-2 · 당사자 일곱 명 (제안1) -->
+<section class="ov sl-meet" data-id="meet" data-lock aria-labelledby="meet-title">
+  <div class="meet" data-edit="만남 · 일곱 사람">
+    <h2 id="meet-title" class="meet-t">진단받은 당사자<br>일곱 명을 직접 만났다.</h2>
+    <p class="meet-lead">병 이야기를 꺼내기 전에, 먼저 어떤 사람인지부터 물었다.</p>
+    <ol class="meet-list">
+      <li><span>디자인과 학생. 이곳저곳 돌아다니는 것과 노래 듣는 것을 좋아한다.</span><b>ADHD</b></li>
+      <li><span>미대 입시를 준비한다. 좋아하는 건 “잘 모르겠다”고 했다.</span><b>강박장애</b></li>
+      <li><span>공기업 취업을 준비한다. 취미는 게임.</span><b>범불안장애</b></li>
+      <li><span>휴학 중이다. 그림을 좋아한다.</span><b>사회불안장애</b></li>
+      <li><span>디자인과 학생. 그림과 음악, 특히 칸예를 좋아한다.</span><b>우울장애</b></li>
+      <li><span>음악을 하다가 지금은 군 복무 중이다.</span><b>간헐적 폭발장애</b></li>
+      <li><span>주부. 라디오 듣는 걸 좋아한다.</span><b>PTSD</b></li>
+    </ol>
+    <p class="meet-m">2026년 11월, 진단을 받은 당사자 7명을 익명으로 서면 인터뷰했다. 이름 대신 본인이 전달받은 진단명으로 적고, 인용은 뜻을 바꾸지 않고 맞춤법만 다듬었다. 일곱 명의 이야기는 통계가 아니다.</p>
+    <button type="button" class="meet-go" id="meet-go">[ 사람들 사이에서 찾기 ]</button>
+  </div>
+</section>
+
 <!-- 14 · 픽셀 사람들 -->
 <section class="ov sl-hub" data-id="hub" data-lock aria-label="사람들 사이에서 찾기">
+  <div class="hub-poster" aria-hidden="true">
+    <div class="ph"></div>
+    <div class="pm"><span class="it" style="left:8.7%">우리가</span><span class="it" style="left:17.34%">미</span><span class="it" style="left:21.72%">워하는</span><span class="it" style="left:68.02%">우리의</span><span class="it" style="left:77.03%">이</span><span class="it" style="left:82.65%">웃</span><span class="it" style="left:87.14%">들</span></div>
+    <p class="mast">첫 발병부터 첫 도움까지 × 질환별 삶에 끼치는 부정적 영향</p>
+  </div>
   <canvas id="crowd" aria-label="여러 사람의 픽셀 실루엣. 원을 가져다 대면 멀쩡해 보이는 사람 안에 병명이 보인다. 숫자 1, 2, 3 키로도 고를 수 있다."></canvas>
   <p class="hub-cap" id="hub-cap"></p>
 </section>
@@ -198,6 +232,7 @@
 <!-- 16 · 끝 -->
 <section class="ov sl-end" data-id="end" aria-label="끝">
   <div class="end">
+    <p class="end-pick" id="end-pick"></p>
     <button type="button" class="end-b" id="replay">[ 처음부터 다시 ]</button>
   </div>
 </section>
@@ -212,11 +247,13 @@
 <button type="button" class="mute" id="mute" aria-pressed="false">SOUND ON</button>
 <p class="sr" id="live" aria-live="polite"></p>
 
-<script src="renew/sfx.js?v=3"></script>
-<script src="renew/crt.js?v=3"></script>
-<script src="renew/collage.js?v=3"></script>
-<script src="renew/crowd.js?v=3"></script>
-<script src="renew/renew.js?v=3"></script>
-<script src="renew/emph.js?v=3"></script>
-<script src="editor.js?v=3"></script>
+<script src="renew/sfx.js?v=4"></script>
+<script src="renew/crt.js?v=4"></script>
+<script src="renew/collage.js?v=4"></script>
+<script src="renew/crowd.js?v=4"></script>
+<script src="data.js?v=4"></script>
+<script src="renew/flows.js?v=4"></script>
+<script src="renew/renew.js?v=4"></script>
+<script src="renew/emph.js?v=4"></script>
+<script src="editor.js?v=4"></script>
 </body></html>

@@ -48,6 +48,7 @@
   addEventListener('wheel', e => {
     if (e.ctrlKey || e.target.closest?.('.story-editor-panel,.emph-panel')) return;
     if (root.dataset.ov === 'flow') return flowWheel(e);
+    if (root.dataset.ov === 'meet') return;
     e.preventDefault();
     if (S.locked) return;
     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
@@ -59,7 +60,7 @@
   }, { passive: false });
   addEventListener('touchstart', e => { S.touching = true; S.ty = e.touches[0].clientY; S.snapping = false; }, { passive: true });
   addEventListener('touchmove', e => {
-    if (e.target.closest?.('.story-editor-panel,.emph-panel,.sl-flow')) return;
+    if (e.target.closest?.('.story-editor-panel,.emph-panel,.sl-flow,.sl-meet')) return;
     if (S.locked) { e.preventDefault(); return; }
     const dy = S.ty - e.touches[0].clientY;
     if (Math.abs(dy) > 2) S.dir = Math.sign(dy);
@@ -68,7 +69,7 @@
   }, { passive: false });
   addEventListener('touchend', () => { S.touching = false; S.lastIn = performance.now(); }, { passive: true });
   addEventListener('keydown', e => {
-    if (e.target.closest?.('input,textarea,select,[contenteditable="true"]') || root.dataset.ov === 'flow') return;
+    if (e.target.closest?.('input,textarea,select,[contenteditable="true"]') || root.dataset.ov === 'flow' || root.dataset.ov === 'meet') return;
     const down = ['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key), up = ['ArrowUp', 'PageUp', 'Home'].includes(e.key);
     if (!down && !up) return;
     e.preventDefault();
@@ -185,7 +186,12 @@
 
   /* ── 타이틀 ── */
   const GLYPHS = [['a', 19.67, 28.47, 14.35, 43.27], ['b', 5.09, 54.1, 15.7, 18.64], ['c', 4.79, 28.4, 12.04, 26.73], ['d', 14.82, 27.31, 6.38, 19.76], ['e', 29.68, 27.59, 4.01, 20.74], ['right', 65.42, 27.59, 29.79, 45.55]];
-  $$('.sl-title .ph').forEach(h => { h.innerHTML = GLYPHS.map(([n, x, y, w, hh], i) => `<img alt="" src="assets/glyph-${n}.svg" style="left:${x}%;top:${y}%;width:${w}%;height:${hh}%;--i:${i}">`).join(''); });
+  // 타이틀은 가운데 막대 없이 ‘정신’과 ‘병자’를 가까이(GAP), 사람들 화면은 원래 넓은 간격
+  const glyphHTML = shift => GLYPHS.map(([n, x, y, w, hh], i) => `<img alt="" src="assets/glyph-${n}.svg" style="left:${(x + (n === 'right' ? -shift : shift)).toFixed(2)}%;top:${y}%;width:${w}%;height:${hh}%;--i:${i}">`).join('');
+  const GAP = 12;
+  $$('.sl-title .ph').forEach(h => { h.innerHTML = glyphHTML(GAP); });
+  $$('.sl-title .it').forEach(t => { const l = parseFloat(t.style.left); t.style.left = (l + (l < 50 ? GAP : -GAP)).toFixed(2) + '%'; });
+  $$('.hub-poster .ph').forEach(h => { h.innerHTML = glyphHTML(0); });
   const WF = '정신○자 ps○cho 미○놈 lun○tic 미○년 nut○ase 또○이 cr○zy 싸○코 lo○ny 돌○이 気○い 頭が○かしい 瘋○ 神○病 ci○glé ta○é di○gue lo○o chi○lado Bek○oppter Spi○ner pa○zo ma○uco do○do'.split(' ');
   function wordfield() {
     const wf = $('.sl-title .wf'), you = (window.NB_TYPED || '').slice(0, 12).replace(/[<>&]/g, '');
@@ -314,6 +320,12 @@
     S.dir = 1; S.y = S.target = st.offsetTop; scrollTo(0, S.y); cur = null;
     lock(false);
   }
+  /* 친한 친구나 애인이: 고른 답은 끝에서 다시 보여 준다(저장·전송 없음) */
+  $$('.ask-chips button').forEach(b => b.addEventListener('click', () => {
+    $$('.ask-chips button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    window.NB_PICK = b.textContent.trim(); SFX.tick();
+    $('.ask-note').textContent = `‘${window.NB_PICK}’를 골랐다. 마지막에 다시 보여 준다. 저장하거나 보내지 않는다.`;
+  }));
   $('#replay').addEventListener('click', () => { location.hash = ''; location.reload(); });
 
   /* ── 3차: 근데 → 세 문구 → 픽셀 사람들 → 질환별 흐름 → 다시 검색 → 암전 ── */
@@ -353,17 +365,26 @@
       await cutOn(0); SFX.off();
       await wait(last ? 650 : 160);
     }
+    await meet();
     hubLoop();
+  }
+  async function meet() {
+    ovOn('meet'); const ov = byId('meet'); ov.scrollTop = 0;
+    await cutOff(500); SFX.boom(.5);
+    await new Promise(res => $('#meet-go').addEventListener('click', res, { once: true }));
+    SFX.tick(); await cutOn(200); await wait(250);
   }
 
   const seenIll = [];
+  // 타이틀 구도에서 ‘정신’과 ‘병자’ 사이(막대가 있던 자리)
+  function band() { const r = $('.hub-poster').getBoundingClientRect(); if (!r.width) return null; return [(r.left + r.width * .352) / innerWidth, (r.left + r.width * .644) / innerWidth]; }
   const PART = { anx: '불안장애를', dep: '우울증을', adhd: 'ADHD를' };
   async function hubLoop() {
     lock(true);
     if (!hubLoop.mounted) { CROWD.mount($('#crowd'), $('#hub-cap')); hubLoop.mounted = true; }
     while (seenIll.length < 3) {
       ovOn('hub');
-      const picked = CROWD.show(seenIll);
+      const picked = CROWD.show(seenIll, { band: band() });
       await cutOff(350);
       const ill = await picked;
       await cutOn(0); CROWD.stop();
@@ -375,7 +396,7 @@
       await wait(320);
     }
     ovOn('hub');
-    const fin = CROWD.finale();
+    const fin = CROWD.finale({ band: band() });
     await cutOff(350);
     await fin;
     SFX.stat(1.3, .9);
@@ -389,6 +410,8 @@
     await cutOff(0);
     INTRO.again(async () => {
       await cutOn(0); ovOn('end');
+      const pk = window.NB_PICK;
+      $('#end-pick').innerHTML = pk ? `처음에 친한 친구나 애인이 진단을 받았다면, 당신은 <b>‘${pk}’</b>를 골랐다.` : '';
       await wait(2200);
       byId('end').classList.add('in');
     });
@@ -396,17 +419,12 @@
   let flowDone = null, flowPush = 0;
   function flowFor(ill) {
     const n = seenIll.length + 2, el = $('#flow'), ov = byId('flow');
-    const slot = (k, h) => `<section class="fl-slot"><p class="fl-k">${k}</p><h3>${h}</h3><p>이 자리에 들어갈 내용은 다음에 정합니다.</p><div class="fl-box">[ 다음에 채울 자리 ]</div></section>`;
-    el.innerHTML = `<header class="fl-card"><p class="fl-no">第${'二三四'[n - 2]}話</p><div><h2 class="fl-t">${ill.name}</h2><p class="fl-en">${ill.en}</p></div></header>`
-      + slot('01', '차별 섞인 말 · 사람들의 속마음')
-      + slot('02', '겪는 문제를 보여 주는 인터랙션')
-      + slot('03', '이야기')
-      + `<section class="fl-end"><p class="fl-q">여전히 <i>${PART[ill.id]}</i><br>○○○○ 생각하시나요?</p><button type="button" class="fl-back">[ 다른 사람 찾기 ]</button></section>`;
+    el.innerHTML = FLOWS.html(ill.id, n);
     ovOn('flow'); ov.scrollTop = 0; ov.tabIndex = -1; ov.focus({ preventScroll: true });
     cutOff(300); SFX.boom(.8);
     flowPush = 0;
-    $('.fl-back', el).addEventListener('click', () => flowDone && flowDone());
-    return new Promise(res => { flowDone = () => { flowDone = null; res(); }; });
+    let unmount = null;
+    return new Promise(res => { flowDone = () => { flowDone = null; unmount && unmount(); res(); }; unmount = FLOWS.mount(ov, () => flowDone && flowDone()); });
   }
   function flowWheel(e) {
     const ov = byId('flow');
@@ -460,14 +478,15 @@
 
   requestAnimationFrame(tick);
   const h = decodeURIComponent(location.hash.slice(1));
-  if (['still', 'turn', 'hub', 'flow', 'again', 'finale'].includes(h)) {
+  if (['still', 'turn', 'meet', 'hub', 'flow', 'flow-anx', 'flow-adhd', 'flow-dep', 'again', 'finale'].includes(h)) {
     ovOn(null);
     COLLAGE.ready(NEG.concat(NO, NEG_L, NO_L)).then(async () => {
       SFX.unlock();
       if (h === 'still') { startDoc(0); openStill(); return; }
       if (h === 'turn') { startDoc(0); openStill(); await wait(200); S.y = S.target = maxY(); scrollTo(0, S.y); return turn(); }
+      if (h === 'meet') { lock(true); await cutOn(0); await meet(); return hubLoop(); }
       if (h === 'hub') return hubLoop();
-      if (h === 'flow') { lock(true); await flowFor(CROWD.ILLS[0]); seenIll.push('anx'); await cutOn(0); return hubLoop(); }
+      if (h.startsWith('flow')) { lock(true); await flowFor(CROWD.ILLS.find(x => x.id === (h.split('-')[1] || 'anx'))); seenIll.push('anx'); await cutOn(0); return hubLoop(); }
       if (h === 'finale') { seenIll.push('anx', 'dep', 'adhd'); return hubLoop(); }
       if (h === 'again') { lock(true); return finalSearch(); }
     });
