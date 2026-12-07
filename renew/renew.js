@@ -258,7 +258,7 @@
   }
   function openStill() {
     broken = true;
-    const st = byId('still'); st.hidden = false;
+    const st = byId('still'); st.hidden = false; window.EVA && EVA.fit(st);
     S.dir = 1; S.y = S.target = st.offsetTop; scrollTo(0, S.y); cur = null;
     lock(false);
   }
@@ -330,11 +330,11 @@
   const seenIll = [];
   // 타이틀 구도에서 ‘정신’과 ‘병자’ 사이(막대가 있던 자리)
   function band() { const r = $('.hub-poster').getBoundingClientRect(); if (!r.width) return null; return [(r.left + r.width * .352) / innerWidth, (r.left + r.width * .644) / innerWidth]; }
-  const PART = { anx: '범불안장애를', dep: '우울증을', adhd: 'ADHD를' };
+  const PART = { ocd: '강박장애를', dep: '우울증을', adhd: 'ADHD를', social: '사회불안장애를' };
   async function hubLoop() {
     lock(true);
     if (!hubLoop.mounted) { CROWD.mount($('#crowd'), $('#hub-cap')); hubLoop.mounted = true; }
-    while (seenIll.length < 3) {
+    while (seenIll.length < CROWD.ILLS.length) {
       ovOn('hub');
       const picked = CROWD.show(seenIll, { band: band() });
       await cutOff(350);
@@ -426,7 +426,7 @@
 
   requestAnimationFrame(tick);
   const h = decodeURIComponent(location.hash.slice(1));
-  if (['still', 'turn', 'meet', 'hub', 'flow', 'flow-anx', 'flow-adhd', 'flow-dep', 'again', 'finale'].includes(h)) {
+  if (['still', 'turn', 'meet', 'hub', 'flow', 'flow-ocd', 'flow-social', 'flow-adhd', 'flow-dep', 'again', 'finale'].includes(h)) {
     ovOn(null);
     COLLAGE.ready(NEG.concat(NO, NEG_L, NO_L)).then(async () => {
       SFX.unlock();
@@ -434,8 +434,8 @@
       if (h === 'turn') { startDoc(0); openStill(); await wait(200); S.y = S.target = maxY(); scrollTo(0, S.y); return turn(); }
       if (h === 'meet') { lock(true); await cutOn(0); await meet(); return hubLoop(); }
       if (h === 'hub') return hubLoop();
-      if (h.startsWith('flow')) { lock(true); await flowFor(CROWD.ILLS.find(x => x.id === (h.split('-')[1] || 'anx'))); seenIll.push('anx'); await cutOn(0); return hubLoop(); }
-      if (h === 'finale') { seenIll.push('anx', 'dep', 'adhd'); return hubLoop(); }
+      if (h.startsWith('flow')) { lock(true); await flowFor(CROWD.ILLS.find(x => x.id === (h.split('-')[1] || 'ocd'))); seenIll.push(h.split('-')[1] || 'ocd'); await cutOn(0); return hubLoop(); }
+      if (h === 'finale') { seenIll.push('ocd', 'dep', 'adhd', 'social'); return hubLoop(); }
       if (h === 'again') { lock(true); return finalSearch(); }
     });
   } else if (h && byId(h)) {

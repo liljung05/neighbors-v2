@@ -1,5 +1,5 @@
 /* 픽셀 사람들(허브).
-   - 신체장애가 보이는 사람들(휠체어, 흰 지팡이, 팔 없음, 팔다리 없음, 한쪽 다리와 목발, 의족) 사이에 멀쩡해 보이는 네 사람.
+   - 신체장애가 보이는 사람들(휠체어, 흰 지팡이, 팔 없음, 팔다리 없음, 한쪽 다리와 목발, 의족) 사이에 멀쩡해 보이는 네 사람(강박장애·우울증·ADHD·사회불안장애).
    - 커서는 빨간 원. 원 안에서는 배경만 빨개지고, 멀쩡해 보이는 사람에게 대면 실루엣 안에 병명이 떠오른다.
    - 병명이 있는 사람을 누르면: 다른 사람은 멈추고, 그 사람만 정면으로 돌아서고, 원이 0.5초 만에 화면을 덮는다.
    - 모두 보고 나면: 다른 사람들은 픽셀로 흩어져 사라지고, 멀쩡해 보이는 넷만 가운데로 모여 똑바로 정면을 본다.
@@ -8,9 +8,10 @@ window.CROWD = (() => {
   'use strict';
   const RED = '#d4001a';
   const ILLS = [
-    { id: 'anx', name: '범불안장애', en: 'GENERALIZED ANXIETY DISORDER' },
+    { id: 'ocd', name: '강박장애', en: 'OBSESSIVE-COMPULSIVE DISORDER' },
     { id: 'dep', name: '우울증', en: 'DEPRESSION' },
-    { id: 'adhd', name: 'ADHD', en: 'ADHD' }
+    { id: 'adhd', name: 'ADHD', en: 'ADHD' },
+    { id: 'social', name: '사회불안장애', en: 'SOCIAL ANXIETY DISORDER' }
   ];
   const FW = 34, FH = 48, FOOT = FH - 3;
   const tmp = document.createElement('canvas'), tc = tmp.getContext('2d', { willReadFrequently: true });
@@ -124,9 +125,10 @@ window.CROWD = (() => {
     /* 멀쩡해 보이는 사람: 서 있다. 병마다 아주 작은 버릇 */
     norm(f, t) {
       const b = Math.sin(t * 1.6 + f.ph) * .25;
-      if (f.ill === 'anx') { const tap = Math.max(0, Math.sin(t * 9)) * .22, fid = Math.sin(t * 7) * .25; person({ bob: b, legs: [[.04, .04 - tap, 8.6, 8.6], [-.04, -.04]], arms: [[.35 + fid * .3, 1.4 + fid], [.3, 1.3 - fid]] }); }
+      if (f.ill === 'ocd') { const tap = Math.max(0, Math.sin(t * 9)) * .22, fid = Math.sin(t * 7) * .25; person({ bob: b, legs: [[.04, .04 - tap, 8.6, 8.6], [-.04, -.04]], arms: [[.35 + fid * .3, 1.4 + fid], [.3, 1.3 - fid]] }); }
       else if (f.ill === 'dep') { const br = Math.sin(t * .9 + f.ph) * .3; person({ bob: br * .5, lean: .1, head: [1.4, 1.3 + br * .3], legs: [[0, 0], [0, 0]], arms: [[.02, .02], [-.02, 0]] }); }
       else if (f.ill === 'adhd') { const sh = Math.sin(t * 2.6 + f.ph), q = Math.sin(t * 4.4) * .2; person({ bob: b, hx: sh * .7, lean: sh * .04, legs: [[.08 + sh * .05, .06], [-.1 + sh * .05, -.08]], arms: [[q, q + .2], [-q * .8, -q * .8 + .3]] }); }
+      else if (f.ill === 'social') { const tr = Math.sin(t * 23) * .12; person({ bob: b * .4, lean: .06, hx: tr, head: [.6, .9], legs: [[.03 + tr * .2, .03], [-.03, -.03 - tr * .2]], arms: [[.02, .3], [-.02, .3]] }); }
       else person({ bob: b, legs: [[.03, .03], [-.03, -.03]], arms: [[.04, .08], [-.04, 0]] });
     },
     normFront(f, t, still) {
@@ -134,7 +136,8 @@ window.CROWD = (() => {
       if (still) return front({});
       if (f.ill === 'dep') front({ bob: b, hdy: 1 });
       else if (f.ill === 'adhd') front({ bob: b, sway: Math.sin(t * 2.6) * .5, hdx: Math.sin(t * 2.6) * .5 });
-      else if (f.ill === 'anx') front({ bob: b, armOut: Math.abs(Math.sin(t * 7)) * .5 });
+      else if (f.ill === 'ocd') front({ bob: b, armOut: Math.abs(Math.sin(t * 7)) * .5 });
+      else if (f.ill === 'social') front({ bob: b * .3, hdy: .6, sway: Math.sin(t * 23) * .15 });
       else front({ bob: b });
     }
   };
@@ -178,7 +181,7 @@ window.CROWD = (() => {
       const inner = slots.map((s, i) => i).filter(i => cols <= 3 || (slots[i].k > 0 && slots[i].k < cols - 1));
       const pickN = []; let guard = 0;
       while (pickN.length < 4 && guard++ < 400) { const i = inner[Math.floor(R() * inner.length)]; if (!pickN.some(j => Math.abs(slots[j].r - slots[i].r) + Math.abs(slots[j].k - slots[i].k) < 2)) pickN.push(i); }
-      const ills = ['anx', 'dep', 'adhd', null];
+      const ills = ['ocd', 'dep', 'adhd', 'social'];
       let di = Math.floor(R() * DIS.length);
       figs = slots.map((s, i) => {
         const nIdx = pickN.indexOf(i), m = document.createElement('canvas'); m.width = FW; m.height = FH;
@@ -304,7 +307,7 @@ window.CROWD = (() => {
     });
     addEventListener('keydown', e => {
       if (mode !== 'hub') return;
-      const idx = ['1', '2', '3'].indexOf(e.key);
+      const idx = ['1', '2', '3', '4'].indexOf(e.key);
       if (idx >= 0) { const f = figs.find(x => x.ill === ILLS[idx].id); if (f && !seen.has(f.ill)) { mouse.x = f.x * P; mouse.y = (f.y - 18) * P; mouse.on = true; choose(f); } }
     });
     addEventListener('resize', () => { if (mode !== 'off') layout(); });
@@ -338,7 +341,7 @@ window.CROWD = (() => {
     layout();
     zoom = null; pick = null; hot = null;
     figs.forEach(f => { f.frozen = null; f.turn = 0; f.still = false; });
-    if (cap) cap.innerHTML = `원을 사람에게 가져다 대 보세요 <b>${seen.size} / 3</b>`;
+    if (cap) cap.innerHTML = `원을 사람에게 가져다 대 보세요 <b>${seen.size} / ${ILLS.length}</b>`;
     mode = 'hub'; start();
     return new Promise(res => { resolveShow = res; });
   }
