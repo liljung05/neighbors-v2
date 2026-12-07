@@ -1,36 +1,31 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000">
+<html lang="ko" class="locked"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000">
 <title>정신병자 · 우리가 미워하는 우리의 이웃들</title>
 <meta name="description" content="정신장애인에 대한 차별을 공공데이터와 인터랙션으로 따라가는 인터랙티브 저널.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&family=Noto+Serif+JP:wght@900&family=Noto+Serif+SC:wght@900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&family=Noto+Serif+JP:wght@900&family=Noto+Serif+SC:wght@900&family=Noto+Serif:wght@800&display=swap" rel="stylesheet">
 <link rel="preload" href="assets/fonts/Galmuri11-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="renew/renew.css?v=1">
-<link rel="stylesheet" href="editor.css?v=1">
+<link rel="stylesheet" href="renew/renew.css?v=2">
+<link rel="stylesheet" href="editor.css?v=2">
 </head>
-<body class="is-gate">
-<main id="deck">
+<body>
+<main id="doc">
 
 <!-- 0 · 경고 + 비밀번호 (WebGL 브라운관) -->
-<section class="sl scene sl-intro is-on" data-id="intro" data-frame="intro" data-lock aria-label="비밀번호 입력">
+<section class="ov sl-intro is-on" data-id="intro" data-lock aria-label="비밀번호 입력">
   <canvas id="crt" aria-hidden="true"></canvas>
-  <div class="gate" id="gate">
-    <p class="gate-k">WARNING</p>
-    <p class="gate-t">이 작품에는 깜빡이는 빛과 큰 소리가 있습니다.<br>소리를 켜고, 화면을 크게 해서 보세요.</p>
-    <button type="button" class="gate-b" id="gate-start">[ 시작하기 ]</button>
-    <p class="gate-s">빛에 민감하다면 <button type="button" class="gate-l" id="gate-calm">덜 깜빡이게 보기</button></p>
-  </div>
+  <button type="button" class="calm-b" id="gate-calm" aria-pressed="false">빛에 민감하다면: 덜 깜빡이게</button>
   <label class="sr" for="pw">비밀번호. 힌트: 당신이 생각하는 정신병자</label>
   <input id="pw" class="pw-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="24">
 </section>
 
 <!-- 1 · 비하어 타이포 콜라주 -->
-<section class="sl scene sl-collage" data-id="collage" data-frame="collage" data-lock aria-label="정신병자를 부르는 말들">
+<section class="ov sl-collage" data-id="collage" data-lock aria-label="정신병자를 부르는 말들">
   <div class="col-stage" id="collage1"></div>
 </section>
 
 <!-- 2 · 타이틀 -->
-<section class="sl scene sl-title" data-id="title" data-frame="title" aria-label="정신병자, 우리가 미워하는 우리의 이웃들">
+<section class="sec scene sl-title" data-id="title" data-frame="title" aria-label="정신병자, 우리가 미워하는 우리의 이웃들">
   <h1 class="sr">정신병자 · 우리가 미워하는 우리의 이웃들</h1>
   <div class="wf" aria-hidden="true"></div>
   <div class="poster" aria-hidden="true" data-edit="타이틀 · 정신병자 타이포">
@@ -42,13 +37,12 @@
 </section>
 
 <!-- 3 · 11배 (크게) -->
-<section class="sl scene sl-big" data-id="big11" data-frame="big11" aria-label="11배">
+<section class="sec scene sl-big" data-id="big11" data-frame="big11" aria-label="11배">
   <p class="big" data-edit="11배 · 큰 숫자"><span>11배</span></p>
 </section>
 
 <!-- 4 · 11배 본문 + 사진 네 장 -->
-<section class="sl scene sl-paper sl-long" data-id="art11" data-frame="art11" data-from="big11" aria-labelledby="h11">
-  <div class="scroll">
+<section class="sec scene sl-paper sl-long" data-id="art11" data-frame="art11" data-from="big11" aria-labelledby="h11">
     <article class="art art11">
       <svg class="threads" aria-hidden="true"><path/><path/><path/></svg>
       <div class="fr fr-a">
@@ -81,11 +75,10 @@
         <p class="body t4" data-emph="p4" data-edit="11배 · 본문 4">신체장애인에게는 쉽게 보내던 동정의 눈빛이, 정신장애인에게는 보이지 않고 그저 두려움, 경멸, 멸시의 눈빛이 남아있다.</p>
       </div>
     </article>
-  </div>
 </section>
 
 <!-- 5 · 에피소드 카드 -->
-<section class="sl scene sl-ep" data-id="ep1" data-frame="ep1" aria-label="아무래도 정신병자들은 너무 위험해">
+<section class="sec scene sl-ep" data-id="ep1" data-frame="ep1" aria-label="아무래도 정신병자들은 너무 위험해">
   <div class="ep" data-edit="에피소드 카드">
     <p class="ep-no">제<span class="tcu">1</span>화</p>
     <h2 class="ep-t"><span class="l1">아무래도</span><span class="l2">정신병자들은</span><span class="l3">너무 위험해</span></h2>
@@ -93,13 +86,12 @@
 </section>
 
 <!-- 6 · 0.7% (반전, 2초 자동) -->
-<section class="sl scene sl-big" data-id="big07" data-frame="big07" data-lock data-auto="2000" aria-label="0.7%">
+<section class="sec scene sl-big" data-id="big07" data-frame="big07" data-lock data-auto="2000" aria-label="0.7%">
   <p class="big" data-edit="0.7% · 큰 숫자"><span>0.7%</span></p>
 </section>
 
 <!-- 7 · 0.7% 본문 -->
-<section class="sl scene sl-paper sl-long" data-id="art07" data-frame="art07" data-from="big07" data-back="ep1" aria-labelledby="h07">
-  <div class="scroll">
+<section class="sec scene sl-paper sl-long" data-id="art07" data-frame="art07" data-from="big07" data-back="ep1" aria-labelledby="h07">
     <article class="art art-stat">
       <header class="head" data-edit="0.7% · 제목 묶음">
         <h2 id="h07" class="num"><span>0.7%</span></h2>
@@ -107,7 +99,7 @@
       </header>
       <figure class="waffle w1000" aria-label="범죄자 1,000명 중 7명" data-edit="0.7% · 1000칸 그림">
         <div class="cells"></div>
-        <figcaption><span class="key key-r"></span>범행 당시 정신장애로 분류된 사람 7명 <span class="key"></span>나머지 993명 · 1칸 = 범죄자 1명</figcaption>
+        <figcaption><span><span class="key key-r"></span>범행 당시 정신장애로 분류된 사람 7명</span><span><span class="key"></span>나머지 993명 · 1칸 = 범죄자 1명</span></figcaption>
       </figure>
       <div class="copy">
         <p class="body" data-emph="p07a" data-edit="0.7% · 본문 1">2021년 경찰 통계에서 전체 범죄자 중 범행 당시 정신장애로 분류된 사람은 0.7%이다.</p>
@@ -116,17 +108,15 @@
         <p class="src">경찰청 범죄통계, 범죄자의 범행 시 정신상태</p>
       </div>
     </article>
-  </div>
 </section>
 
 <!-- 8 · 50.1% (크게) -->
-<section class="sl scene sl-big" data-id="big50" data-frame="big50" aria-label="50.1%">
+<section class="sec scene sl-big" data-id="big50" data-frame="big50" aria-label="50.1%">
   <p class="big" data-edit="50.1% · 큰 숫자"><span>50.1%</span></p>
 </section>
 
 <!-- 9 · 50.1% 본문 -->
-<section class="sl scene sl-paper sl-long" data-id="art50" data-frame="art50" data-from="big50" aria-labelledby="h50">
-  <div class="scroll">
+<section class="sec scene sl-paper sl-long" data-id="art50" data-frame="art50" data-from="big50" aria-labelledby="h50">
     <article class="art art-stat">
       <header class="head" data-edit="50.1% · 제목 묶음">
         <h2 id="h50" class="num"><span>50.1%</span></h2>
@@ -134,7 +124,7 @@
       </header>
       <figure class="waffle w100" aria-label="100명 중 50.1명" data-edit="50.1% · 100칸 그림">
         <div class="cells"></div>
-        <figcaption><span class="key key-r"></span>지난 1년 범죄 <b>피해</b>를 겪은 사람 50.1% · 1칸 = 1%</figcaption>
+        <figcaption><span><span class="key key-r"></span>지난 1년 범죄 <b>피해</b>를 겪은 사람 50.1% · 1칸 = 1%</span></figcaption>
       </figure>
       <div class="copy">
         <p class="body" data-emph="p50a" data-edit="50.1% · 본문 1">정신질환자 중 차별을 겪은 피해자들 중, 실제로 범죄 피해를 겪은 비율이다. 가해가 아니라 피해다.</p>
@@ -142,11 +132,10 @@
         <p class="src">중증정신질환 외래환자 중 차별을 가장 많이 겪은 집단. 다른 두 집단은 5.9%, 7.1%. PLOS ONE(2018) · <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0208457" target="_blank" rel="noopener">원문 ↗</a></p>
       </div>
     </article>
-  </div>
 </section>
 
 <!-- 10 · 그렇기에 우리는 (스크롤하려는 순간 깨진다) -->
-<section class="sl scene sl-paper sl-preach" data-id="preach" data-frame="preach" aria-labelledby="hpr">
+<section class="sec scene sl-paper sl-preach" data-id="preach" data-frame="preach" aria-labelledby="hpr">
   <article class="preach" data-edit="그렇기에 우리는 · 본문">
     <h2 id="hpr">그렇기에 우리는</h2>
     <div class="preach-cols">
@@ -162,17 +151,17 @@
 </section>
 
 <!-- 11 · ERROR 블루스크린 -->
-<section class="sl scene sl-bsod" data-id="bsod" data-frame="bsod" data-lock aria-label="오류">
+<section class="ov sl-bsod" data-id="bsod" data-lock aria-label="오류">
   <div class="bsod" id="bsod"></div>
 </section>
 
 <!-- 12 · '차별 없다' 콜라주 -->
-<section class="sl scene sl-collage" data-id="collage2" data-frame="collage2" data-lock aria-label="차별은 없다는 말들">
+<section class="ov sl-collage" data-id="collage2" data-lock aria-label="차별은 없다는 말들">
   <div class="col-stage" id="collage2"></div>
 </section>
 
 <!-- 13 · 다음 흐름 자리 -->
-<section class="sl scene sl-end" data-id="end" data-frame="end" data-back="preach" aria-label="여기까지">
+<section class="ov sl-end" data-id="end" data-back="preach" aria-label="여기까지">
   <div class="end">
     <p class="end-k">TO BE CONTINUED</p>
     <p class="end-t">다음 장면은 이어서 만듭니다.</p>
@@ -182,16 +171,18 @@
 
 </main>
 
+<div class="topfade" aria-hidden="true"></div>
 <div class="veil" id="veil" aria-hidden="true"></div>
+<div class="cut" id="cut" aria-hidden="true"></div>
 <canvas class="static" id="static" aria-hidden="true"></canvas>
 <header class="hud" aria-hidden="true"><span class="hud-l">정신병자 · 우리가 미워하는 우리의 이웃들</span><span class="hud-r" id="hud-n">01 / 09</span></header>
 <button type="button" class="mute" id="mute" aria-pressed="false">SOUND ON</button>
 <p class="sr" id="live" aria-live="polite"></p>
 
-<script src="renew/sfx.js?v=1"></script>
-<script src="renew/crt.js?v=1"></script>
-<script src="renew/collage.js?v=1"></script>
-<script src="renew/renew.js?v=1"></script>
-<script src="renew/emph.js?v=1"></script>
-<script src="editor.js?v=1"></script>
+<script src="renew/sfx.js?v=2"></script>
+<script src="renew/crt.js?v=2"></script>
+<script src="renew/collage.js?v=2"></script>
+<script src="renew/renew.js?v=2"></script>
+<script src="renew/emph.js?v=2"></script>
+<script src="editor.js?v=2"></script>
 </body></html>

@@ -82,10 +82,10 @@ window.SFX = (() => {
       const o = ctx.createOscillator(), g2 = ctx.createGain(); o.type = 'square'; o.frequency.setValueAtTime(50 + Math.random() * 40, t); const lp = filt('lowpass', 400); o.connect(lp); lp.connect(g2); g2.connect(out); env(g2, t, .01, vol * .35, dur); o.start(t); o.stop(t + dur + .1);
     },
     /* 뜬! — 화면이 한 번 덜컥 */
-    thud() {
+    thud(v = 1) {
       if (!ok()) return; const t = now();
-      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(38, t + .25); o.connect(g); g.connect(out); env(g, t, .002, 1, .5); o.start(t); o.stop(t + .6);
-      const s = nsrc(t, .2), lp = filt('lowpass', 900), g2 = ctx.createGain(); s.connect(lp); lp.connect(g2); g2.connect(out); env(g2, t, .001, .6, .18);
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(38, t + .25); o.connect(g); g.connect(out); env(g, t, .002, v, .5); o.start(t); o.stop(t + .6);
+      const s = nsrc(t, .2), lp = filt('lowpass', 900), g2 = ctx.createGain(); s.connect(lp); lp.connect(g2); g2.connect(out); env(g2, t, .001, .6 * v, .18);
     },
     /* wrong wrong error */
     wrong(times = 3) {
