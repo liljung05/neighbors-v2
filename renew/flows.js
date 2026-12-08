@@ -23,9 +23,9 @@ window.FLOWS = (() => {
   const sfx = (n, ...a) => window.SFX && SFX[n] && SFX[n](...a);
   /* 이 파일이 쓰는 장면 스타일(강박 RPG) */
   if (!document.getElementById('flows-css')) { const st = document.createElement('style'); st.id = 'flows-css'; st.textContent = `.ut-house{position:relative;height:100svh;margin:0 calc(50% - 50vw);background:#000;color:#fff;display:grid;align-content:center;justify-items:center;gap:clamp(12px,2.4vh,22px);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.ut-stage{position:relative;width:min(1040px,94vw,calc((100svh - 150px) * 16 / 9));aspect-ratio:16/9}
+.ut-stage{position:relative;width:min(1040px,94vw,calc((100svh - 150px) * 16 / 9));aspect-ratio:var(--ut-ar,16/9)}
 .ut-cv{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer}
-.ut-room,.ut-n{position:absolute;top:2.2%;margin:0;font:400 clamp(11px,1.15vw,16px)/1 "Galmuri11",monospace;letter-spacing:.06em;color:#fff;pointer-events:none}
+.ut-room,.ut-n{position:absolute;bottom:calc(100% + 8px);margin:0;font:400 clamp(11px,1.15vw,16px)/1 "Galmuri11",monospace;letter-spacing:.06em;color:#fff;pointer-events:none}
 .ut-room{left:4%}
 .ut-n{right:4%}
 .ut-n b{color:#d4001a;font-weight:400}
@@ -39,6 +39,7 @@ window.FLOWS = (() => {
 .ut-cap{position:absolute;left:var(--m,24px);bottom:3vh;margin:0;font:400 11px/1 "Galmuri11",monospace;color:#666}
 .ut-hint{position:absolute;bottom:3vh;left:50%;translate:-50% 0;margin:0;font:700 11px/1 "Galmuri11",monospace;letter-spacing:.4em;color:#777;opacity:0;transition:opacity .6s}
 .ut-house.done .ut-hint{opacity:1}
+.ut-house[style*="200 /"] .ut-stage{width:min(96vw,calc((100svh - 150px) * 200 / 180))}
 @media (max-width:640px){.ut-stage{width:96vw}.ut-box{left:2%;right:2%;bottom:2%}}
 `; document.head.append(st); }
 
@@ -363,6 +364,10 @@ window.FLOWS = (() => {
     const box = $('.ut-box', el), tEl = $('.ut-t', el), roomEl = $('.ut-room', el), nEl = $('.ut-n b', el);
     const me = { x: 196, y: 150, dir: 'down', flip: false, f: 0, step: 0 };
     const keys = new Set();
+    /* 세로 화면에서는 집의 일부만 크게 보여 주고, 카메라가 사람을 따라간다 */
+    let VW = UT_W, camX = 0;
+    const fit = () => { VW = innerHeight > innerWidth * 1.1 ? 200 : UT_W; if (cv.width !== VW) cv.width = VW; el.style.setProperty('--ut-ar', VW + ' / ' + UT_H); };
+    fit(); addEventListener('resize', fit);
     let state = 'idle', round = 0, count = 0, need = [], raf = 0, last = 0, path = null, shake = 0, outside = false, doorOpen = false, fade = 0, after = null, blink = 0;
     let lines = [], li = 0, ci = 0, typing = false, nextAt = 0, onDone = null, slow = 1;
     const hitRect = (x, y) => { const b = [x - 4, y - 3, 8, 4]; return [...UT_WALLS, ...UT_FURN].some(r => b[0] < r[0] + r[2] && b[0] + b[2] > r[0] && b[1] < r[1] + r[3] && b[1] + b[3] > r[1]) || (!doorOpen && x > 306); };
@@ -456,7 +461,7 @@ window.FLOWS = (() => {
       if (state !== 'play' && state !== 'done') return;
       if (lines.length) { advance(); return; }
       if (busy || outside) return;
-      const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * UT_W, y = (e.clientY - r.top) / r.height * UT_H;
+      const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * VW + camX, y = (e.clientY - r.top) / r.height * UT_H;
       const sp = UT_SPOTS.findIndex(s => Math.hypot(s.ox - x, s.oy - y) < 16 || Math.hypot(s.x - x, s.y - y) < 14);
       if (sp >= 0) return goPoint(UT_SPOTS[sp].x, UT_SPOTS[sp].y, () => inspect(sp));
       if (x > 290 && y > 115 && y < 165) return goPoint(296, 140, atDoor);
@@ -526,7 +531,8 @@ window.FLOWS = (() => {
       }
       if (!outside) roomEl.textContent = utRoomOf(me.x, me.y); else roomEl.textContent = '복도';
       /* 그림 */
-      c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, UT_W, UT_H);
+      camX = VW < UT_W ? clamp(Math.round((outside ? me.x : me.x) - VW / 2), 0, UT_W - VW) : 0;
+      c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, UT_W, UT_H); c.translate(-camX, 0);
       if (shake > 0) { c.translate(Math.round((Math.random() - .5) * 4 * shake), 0); shake = Math.max(0, shake - dt * 2.2); }
       outside ? drawOut() : drawHouse(t);
       drawMe();
@@ -540,7 +546,7 @@ window.FLOWS = (() => {
       }
     }
     raf = requestAnimationFrame(loop);
-    return { check, stop() { cancelAnimationFrame(raf); removeEventListener('keydown', key, true); removeEventListener('keyup', key, true); st.lock(false); } };
+    return { check, stop() { cancelAnimationFrame(raf); removeEventListener('keydown', key, true); removeEventListener('keyup', key, true); removeEventListener('resize', fit); st.lock(false); } };
   }
 
   /* 사회불안: 눈이 늘어나고, 모든 눈이 걸어가는 나를 본다. 볼수록 걸음이 어색해진다 */
