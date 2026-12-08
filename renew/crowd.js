@@ -244,7 +244,7 @@ window.CROWD = (() => {
     c.drawImage(low, 0, 0, LW * P, LH * P);
     for (const f of figs) if (seen.has(f.ill) && !(f.gone > 0)) drawCheck(f.x * P, (f.y - 40) * P, Math.max(2, P * .9));
     c.restore();
-    if (mouse.on || zoom) {
+    if ((mouse.on || zoom) && mode !== 'finale') {
       c.save(); c.beginPath(); c.arc(mx, my, rr, 0, Math.PI * 2); c.clip();
       c.fillStyle = RED; c.fillRect(0, 0, W, H);
       if (cam !== 1) { c.translate(cx, cy); c.scale(cam, cam); c.translate(-cx, -cy); }
@@ -355,18 +355,23 @@ window.CROWD = (() => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     await wait(700);
     SFX.stat(1.1, .35);
+    const neighbor = figs.find(f => !f.normal);
     const t1 = performance.now();
-    await new Promise(res => { const k = now => { const p = clamp((now - t1) / 1100, 0, 1); figs.forEach(f => { if (!f.normal) f.gone = p; }); p < 1 ? requestAnimationFrame(k) : res(); }; requestAnimationFrame(k); });
+    await new Promise(res => { const k = now => { const p = clamp((now - t1) / 1100, 0, 1); figs.forEach(f => { if (!f.normal && f !== neighbor) f.gone = p; }); p < 1 ? requestAnimationFrame(k) : res(); }; requestAnimationFrame(k); });
     await wait(500);
-    const four = figs.filter(f => f.normal).sort((a, b) => a.x - b.x);
+    const group = figs.filter(f => f.normal).sort((a,b) => a.x-b.x);
+    group.splice(2,0,neighbor);
     const gap = Math.min(LW / 5, 34);
-    four.forEach((f, i) => { f.moved = true; f.go = { t: performance.now(), ms: 1300, x0: f.x, y0: f.y, x1: Math.round(LW / 2 + (i - 1.5) * gap), y1: Math.round(LH * .66) }; });
+    group.forEach((f, i) => { f.moved = true; f.go = { t: performance.now(), ms: 1300, x0: f.x, y0: f.y, x1: Math.round(LW / 2 + (i - 2) * gap), y1: Math.round(LH * .66) }; });
     await wait(1500);
     seen = new Set();
     await wait(400);
-    four.forEach(f => { f.turn = 1; f.still = true; f.frozen = 0; });
+    group.forEach(f => { f.turn = 1; f.still = true; f.frozen = 0; });
     SFX.thud(1);
-    await wait(2200);
+    await wait(1100);
+    const fx=neighbor.x*P, fy=(neighbor.y-23)*P;
+    await new Promise(res => { zoom={t:performance.now(),ms:1450,fx,fy,mx:fx,my:fy,res}; });
+    await wait(1100);
   }
   function reset() { figs = []; seen = new Set(); }
   return { mount, show, finale, stop, reset, ILLS, get figs() { return figs.map(f => ({ ill: f.ill, normal: f.normal, type: f.type, x: f.x * P, y: (f.y - 18) * P })); } };

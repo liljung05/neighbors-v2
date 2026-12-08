@@ -228,7 +228,7 @@
 
   let broken = false;
   // 설교를 화면 1.3장만큼 읽어 내려가면 깨진다(아래로는 한참 더 이어져 보인다)
-  const atPreach = () => !broken && !S.locked && cur && cur.dataset.id === 'preach' && S.y > cur.offsetTop + innerHeight * 1.6;
+  const atPreach = () => !broken && !S.locked && cur && cur.dataset.id === 'preach' && S.y > cur.offsetTop + 12;
   async function breakdown() {
     if (broken) return; broken = true; lock(true);
     SFX.stat(.9, .75);
@@ -392,16 +392,16 @@
     await COLLAGE.ready(NEG.concat(NEG_L));
     const typed = (window.NB_TYPED || '').trim();
     const words = NEG.slice(); if (typed && typed.length <= 10 && !words.includes(typed)) words.splice(3, 0, typed);
-    COLLAGE.build(stage, { words, labels: NEG_L, heroGlyph: true, vert: 'PSYCHO · MENTAL CASE-01', seed: 5 + typed.length });
+    COLLAGE.build(stage, { words, labels: NEG_L, heroGlyph: true, dark: true, vert: 'PSYCHO · MENTAL CASE-01', seed: 5 + typed.length });
     cutOff(0); SFX.boom(1);
     requestAnimationFrame(() => byId('collage').classList.add('in'));
     await wait(3000);
-    await cutOn(0); SFX.tick();
-    await wait(380);
-    await cutOn(120);
-    await wait(420);
+    await cutOn(0);
+    await wait(180);
     ovOn(null); startDoc();
-    await cutOff(600);
+    byId('title').classList.add('in');
+    SFX.snap();
+    await cutOff(0);
   }
   function startDoc(at = 0) {
     buildField();
