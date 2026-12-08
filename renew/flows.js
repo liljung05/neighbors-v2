@@ -39,6 +39,9 @@ window.FLOWS = (() => {
 .ut-cap{position:absolute;left:var(--m,24px);bottom:3vh;margin:0;font:400 11px/1 "Galmuri11",monospace;color:#666}
 .ut-hint{position:absolute;bottom:3vh;left:50%;translate:-50% 0;margin:0;font:700 11px/1 "Galmuri11",monospace;letter-spacing:.4em;color:#777;opacity:0;transition:opacity .6s}
 .ut-house.done .ut-hint{opacity:1}
+.ut-skip{position:absolute;top:max(16px,env(safe-area-inset-top));right:var(--m,20px);min-width:88px;min-height:44px;padding:0 18px;background:#000;color:#fff;border:2px solid #fff;font:400 13px/1 "Galmuri11",monospace;letter-spacing:.12em;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s;z-index:3}
+.ut-house.play:not(.done) .ut-skip{opacity:1;pointer-events:auto}
+.ut-skip:hover,.ut-skip:focus-visible{background:#fff;color:#000;outline:none}
 .ut-house[style*="200 /"] .ut-stage{width:min(96vw,calc((100svh - 150px) * 200 / 180))}
 @media (max-width:640px){.ut-stage{width:96vw}.ut-box{left:2%;right:2%;bottom:2%}}
 `; document.head.append(st); }
@@ -84,6 +87,7 @@ window.FLOWS = (() => {
           <p class="ut-k">${TOUCH ? '화면을 눌러 걷기 · 콘센트나 문을 누르면 확인' : '방향키로 걷기 · Z 또는 스페이스바로 확인 · 화면을 눌러도 걷는다'}</p>
           <p class="ut-cap">연출 · 집 안을 다시 확인하는 장면</p>
           <p class="ut-hint">스크롤</p>
+          <button type="button" class="ut-skip" aria-label="이 장면 건너뛰기">건너뛰기 ▶▶</button>
         </section>`
       + mono([
         '화재 기사를 하나 읽었다.',
@@ -424,6 +428,14 @@ window.FLOWS = (() => {
       state = 'done'; el.classList.add('done');
       doubt(['* 신발을 신었다.', '* ……', '* 또, 확인해야 한다.'], () => { removeEventListener('keydown', key, true); setTimeout(() => st.lock(false), 900); });
     }
+    /* 건너뛰기: 대화·이동을 멈추고 잠금을 풀어 다음 글로 내려간다 */
+    $('.ut-skip', el).addEventListener('click', e => {
+      e.stopPropagation(); if (state !== 'play') return;
+      state = 'done'; busy = true; path = null; queue = null; lines = []; typing = false; onDone = null; box.hidden = true; keys.clear();
+      el.classList.remove('talking'); el.classList.add('done');
+      removeEventListener('keydown', key, true); removeEventListener('keyup', key, true); st.lock(false);
+      ov.scrollTo({ top: el.offsetTop + el.offsetHeight, behavior: 'smooth' });
+    });
     let busy = false;
     const wait = ms => new Promise(r => setTimeout(r, ms));
     function walkTo(x, y, force) { return new Promise(res => { path = { x, y, force, res }; }); }
