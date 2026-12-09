@@ -236,7 +236,9 @@ window.FLOWS = (() => {
 
   /* 화면 가득 찬 장면을 만나면 스크롤을 잠그고 시작, 끝나면 푼다 */
   function stageLock(el, ov) {
-    const lock = v => { ov.style.overflowY = v ? 'hidden' : ''; el.classList.toggle('lock', v); };
+    // 휴대폰 관성 스크롤 중에는 scrollTop을 한 번 맞춰도 관성이 이어서 밀어 버린다 → 잠근 뒤 몇 번 더 제자리에 붙인다
+    const pin = () => { if (el.classList.contains('lock')) ov.scrollTop = el.offsetTop; };
+    const lock = v => { ov.style.overflowY = v ? 'hidden' : ''; el.classList.toggle('lock', v); if (v) { pin(); requestAnimationFrame(pin); setTimeout(pin, 90); setTimeout(pin, 260); } };
     const reached = () => { const top = el.offsetTop, vh = ov.clientHeight; return Math.abs(ov.scrollTop - top) < vh * .18 || (ov.scrollTop > top && ov.scrollTop < top + vh * .5); };
     return { lock, reached };
   }

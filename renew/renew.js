@@ -43,7 +43,9 @@
   }
 
   /* ── 스크롤 ── */
-  const S = { y: 0, target: 0, locked: true, snapping: false, lastIn: 0, dir: 1, touching: false, driving: false };
+  const S = { y: 0, target: 0, locked: true, snapping: false, lastIn: 0, dir: 1, touching: false, driving: false, smooth: false };
+  /* smooth = 휠·키로 움직일 때만 관성으로 따라간다. 터치(휴대폰)는 브라우저 기본 스크롤을 그대로 두고 위치만 읽는다.
+     예전엔 매 프레임 scrollTo로 위치를 되돌려서 휴대폰 관성 스크롤과 싸웠다(멈칫·튐). */
   const maxY = () => document.documentElement.scrollHeight - innerHeight;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   addEventListener('wheel', e => {
@@ -56,17 +58,19 @@
     if (atStillEnd() && dy > 4) return turn();
     S.snapping = false; S.lastIn = performance.now();
     if (dy) S.dir = Math.sign(dy);
+    if (!S.smooth) S.y = S.target = scrollY;
+    S.smooth = true;
     S.target = clamp(S.target + dy, 0, maxY());
     if (atPreach()) breakdown();
   }, { passive: false });
-  addEventListener('touchstart', e => { S.touching = true; S.ty = e.touches[0].clientY; S.snapping = false; }, { passive: true });
+  addEventListener('touchstart', e => { S.touching = true; S.ty = e.touches[0].clientY; S.snapping = false; S.smooth = false; S.y = S.target = scrollY; }, { passive: true });
+  // passive: 막지 않는 터치 리스너라야 휴대폰이 스크롤을 기다리지 않는다. 잠금은 CSS(html.locked)가 맡는다
   addEventListener('touchmove', e => {
-    if (e.target.closest?.('.story-editor-panel,.emph-panel,.sl-flow,.sl-meet')) return;
-    if (S.locked) { e.preventDefault(); return; }
+    if (S.locked || e.target.closest?.('.story-editor-panel,.emph-panel,.sl-flow,.sl-meet')) return;
     const dy = S.ty - e.touches[0].clientY;
     if (Math.abs(dy) > 2) S.dir = Math.sign(dy);
-    if (atStillEnd() && dy > 24) { e.preventDefault(); turn(); }
-  }, { passive: false });
+    if (atStillEnd() && dy > 24) turn();
+  }, { passive: true });
   addEventListener('touchend', () => { S.touching = false; S.lastIn = performance.now(); }, { passive: true });
   addEventListener('keydown', e => {
     if (e.target.closest?.('input,textarea,select,[contenteditable="true"]') || root.dataset.ov === 'flow' || root.dataset.ov === 'meet') return;
@@ -76,19 +80,25 @@
     if (S.locked) return;
     if (down && atStillEnd()) return turn();
     S.dir = down ? 1 : -1; S.snapping = false; S.lastIn = performance.now();
+    if (!S.smooth) S.y = S.target = scrollY;
+    S.smooth = true;
     const step = e.key.startsWith('Arrow') ? innerHeight * .2 : innerHeight * .9;
     S.target = clamp(S.target + S.dir * step, 0, maxY());
   });
   addEventListener('scroll', () => {
     if (S.driving) return;
-    S.y = S.target = scrollY; S.lastIn = performance.now(); // 터치·스크롤바로 움직인 경우
+    if (S.smooth && Math.abs(scrollY - S.y) < 2) return;
+    S.smooth = false; S.y = S.target = scrollY; S.lastIn = performance.now(); // 터치·스크롤바로 움직인 경우
     if (atPreach()) breakdown();
   }, { passive: true });
 
   function tick(now) {
-    const k = .11;
-    const ny = Math.abs(S.target - S.y) < .4 ? S.target : S.y + (S.target - S.y) * k;
-    if (ny !== S.y || Math.abs(scrollY - ny) > .5) { S.y = ny; S.driving = true; scrollTo(0, ny); requestAnimationFrame(() => { S.driving = false; }); }
+    if (S.smooth) {
+      const k = .11;
+      const ny = Math.abs(S.target - S.y) < .4 ? S.target : S.y + (S.target - S.y) * k;
+      if (ny !== S.y || Math.abs(scrollY - ny) > .5) { S.y = ny; S.driving = true; scrollTo(0, ny); requestAnimationFrame(() => { S.driving = false; }); }
+      if (ny === S.target) S.smooth = false;
+    } else S.y = S.target = scrollY;
     frame();
     if (atPreach()) breakdown();
     requestAnimationFrame(tick);
@@ -128,7 +138,7 @@
       if (!s.classList.contains('sl-stat')) continue;
       const top = s.offsetTop - y; if (top > vh || top + s.offsetHeight < 0) continue;
       const p = stageP(s, y), num = s._num || (s._num = $('.num span', s)), sub = s._sub || (s._sub = $('.pin .sub', s));
-      const big = parseFloat(getComputedStyle(num).fontSize), fin = clamp(innerWidth * .075, 56, 132);
+      const big = s._big && s._bigW === innerWidth ? s._big : (s._bigW = innerWidth, s._big = parseFloat(getComputedStyle(num).fontSize)), fin = clamp(innerWidth * .075, 56, 132);
       const e = ease(clamp((p - .1) / .62, 0, 1)), k = 1 + (Math.min(1, fin / big) - 1) * e;
       num.style.transform = `translateY(${(-e * Math.min(vh * .07, 60)).toFixed(1)}px) scale(${k.toFixed(4)},${(k * 1.06).toFixed(4)})`;
       const iv = Math.round((1 - inside(s, y)) * 255);
@@ -181,7 +191,12 @@
     }
   }
   addEventListener('pointermove', e => { field.style.setProperty('--mx', e.clientX + 'px'); field.style.setProperty('--my', e.clientY + 'px'); }, { passive: true });
-  addEventListener('resize', () => buildField());
+  // 휴대폰 주소창이 숨었다 나타날 때마다 resize가 와서 배경 글자를 매번 새로 만들었다 → 폭이 바뀌거나 높이가 크게 바뀔 때만
+  let fieldWH = [innerWidth, innerHeight];
+  addEventListener('resize', () => {
+    if (innerWidth === fieldWH[0] && Math.abs(innerHeight - fieldWH[1]) < 160) return;
+    fieldWH = [innerWidth, innerHeight]; buildField();
+  });
 
   /* ── 타이틀 ── */
   const GLYPHS = [['a', 19.67, 28.47, 14.35, 43.27], ['b', 5.09, 54.1, 15.7, 18.64], ['c', 4.79, 28.4, 12.04, 26.73], ['d', 14.82, 27.31, 6.38, 19.76], ['e', 29.68, 27.59, 4.01, 20.74], ['right', 65.42, 27.59, 29.79, 45.55]];
