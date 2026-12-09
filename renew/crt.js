@@ -79,7 +79,8 @@ void main(){
     const cw = innerWidth, ch = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
     let SW = Math.round(cw * dpr * .75), SH = Math.round(ch * dpr * .75);
     if (SW * SH > 2.2e6) { const k = Math.sqrt(2.2e6 / (SW * SH)); SW = Math.round(SW * k); SH = Math.round(SH * k); }
-    const P = Math.max(2, Math.round(Math.min(SW, SH) / 300));
+    /* 세로 화면(휴대폰)에선 글자 단위를 키운다: 300 기준이면 390폭에서 글자가 14px 남짓 */
+    const P = SW < SH ? Math.max(2, Math.min(Math.round(SW / 210), Math.round(SH / 300) + 1)) : Math.max(2, Math.round(Math.min(SW, SH) / 300));
     Object.assign(L, { SW, SH, P, lines: SH / P });
     scn.width = SW; scn.height = SH;
     b1.width = Math.max(1, SW >> 2); b1.height = Math.max(1, SH >> 2); b2.width = Math.max(1, SW >> 3); b2.height = Math.max(1, SH >> 3);
@@ -157,7 +158,8 @@ window.INTRO = (() => {
   function frameBase(c, W, H, P) {
     c.fillStyle = '#060606'; c.fillRect(0, 0, W, H);
     c.textBaseline = 'middle'; c.font = px(11 * P); c.fillStyle = FAINT;
-    c.textAlign = 'left'; c.fillText('NEIGHBORS SYSTEM  REV 2.07', 14 * P, 16 * P);
+    if (W > H) { c.textAlign = 'left'; c.fillText('NEIGHBORS SYSTEM  REV 2.07', 14 * P, 16 * P); }
+    else { c.textAlign = 'right'; c.fillText('NEIGHBORS SYSTEM', W - 14 * P, 16 * P); }
     if (W > H) { c.textAlign = 'right'; c.fillText('SUBJECT DATABASE · LOCKED', W - 14 * P, 16 * P); }
     c.textAlign = 'left'; c.fillText('C:\\>', 14 * P, H - 16 * P);
     c.textAlign = 'right'; c.fillText('ENTER = 확인', W - 14 * P, H - 16 * P);
@@ -179,12 +181,14 @@ window.INTRO = (() => {
     c.textAlign = 'center'; c.fillStyle = INK; c.font = `300 ${Math.round(big * 1.12)}px "Noto Sans KR",sans-serif`;
     c.fillText(TITLE.slice(0, shownTitle), cx, cy);
     c.font = px(11 * P); c.fillStyle = DIM;
+    if (c.measureText(HINT).width > W * .84) c.font = px(Math.floor(11 * P * W * .84 / c.measureText(HINT).width));
     c.fillText(HINT.slice(0, shownHint), cx, cy + big * .7 + 12 * P);
     if (stage === 'boot') return;
     const bw = Math.min(W * .76, 200 * P), bh = 22 * P, bx = Math.round(cx - bw / 2), by = Math.round(cy + big * .7 + 34 * P);
     c.strokeStyle = INK; c.lineWidth = P; c.strokeRect(bx + P / 2, by + P / 2, Math.round(bw), bh);
     c.textAlign = 'left'; c.font = px(11 * P); c.fillStyle = INK;
-    const shown = typed.length > 18 ? '…' + typed.slice(-17) : typed;
+    let shown = typed.length > 18 ? '…' + typed.slice(-17) : typed;
+    while (shown.length > 2 && c.measureText(shown).width > bw - 18 * P) shown = '…' + shown.slice(2);
     c.fillText(shown, bx + 7 * P, by + bh / 2 + P / 2);
     const tw = c.measureText(shown).width;
     if (stage === 'input' && Math.floor(t * 1.9) % 2 === 0) c.fillRect(bx + 8 * P + tw, by + 5 * P, P, bh - 10 * P);

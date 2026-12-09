@@ -49,7 +49,7 @@ window.FLOWS = (() => {
   /* ── 조각 ── */
   const card = (n, ill, who) => `<header class="fl-card">
       <p class="fl-no">第${NO[n - 1]}話</p>
-      <h2 class="fl-t">${ill.name}</h2>
+      <h2 class="fl-t" style="--n:${[...ill.name].length}">${ill.name}</h2>
       <p class="fl-en">${ill.en}</p>
       <p class="fl-who"><span>답하는 사람</span>${who}</p>
     </header>`;

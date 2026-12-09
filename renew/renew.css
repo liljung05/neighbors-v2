@@ -751,3 +751,23 @@ html.dark .num,html.dark .ask-q,html.dark .meet-t,html.dark .pin .sub{text-shado
 .bed-scr{container-type:inline-size;background:radial-gradient(ellipse at 6% 55%,#96828b,transparent 65%),linear-gradient(150deg,#18293c,#566778 64%,#292737);color:#faf9fb;font-family:system-ui,sans-serif}
 .night-status{display:flex;justify-content:space-between;padding:6% 9%;font-size:5cqw}.night-date{text-align:center;margin:8% 0 0;font:550 6cqw system-ui}.bed-scr .ph-time{padding:1% 0;font:560 19cqw/1 system-ui;letter-spacing:-.055em}
 .night-messages{position:absolute;left:5%;right:5%;bottom:11%;font:500 6cqw/1.35 system-ui}.night-messages small{display:block;margin:0 0 3% 3%;font-weight:650}.night-messages article{background:#f7f5fbdf;color:#262430;border-radius:8cqw;margin-top:3%;padding:5% 7%}.night-messages article>*{display:block}.night-messages b{font-size:5cqw;color:#615867}.night-messages em{float:right;font-style:normal}.home-line{position:absolute;bottom:3%;left:34%;width:32%;height:1%;border-radius:9px;background:white}
+
+/* ══ 휴대폰(12/9): 390 기준 ══ */
+@media (max-width:640px){
+  /* 타이틀 포스터: 16:9 구도라 세로 화면에선 작다 → 글자 덩어리가 화면 폭을 거의 채우게 */
+  .sl-title .poster{width:min(118vw,177.78svh)}
+  .mast{font-size:12px;line-height:1.5;top:calc(clamp(10px,2.4vh,22px) + 40px)}
+  /* 질환 장 카드 제목: 글자 수에 맞춰 한 줄에 들어가게 */
+  .fl-card .fl-t{font-size:min(84px,calc(88vw / var(--n,4)));white-space:nowrap}
+  .fl-card .fl-en{min-width:86%}
+  /* 작은 안내글 11px → 12px */
+  .fl-hint,.trk-hint,.tb-cap,.ey-cap,.meet-more,.ut-house .ut-k,.ut-house .ut-cap,.hint-scroll,.story-photo figcaption,.fl-k,.bed-k{font-size:12px}
+  .ey-cap,.tb-cap{white-space:normal;width:max-content;max-width:88vw;text-align:center;line-height:1.4}
+  /* 소리 버튼: 눈에는 작게, 손가락에는 크게 */
+  .mute{font-size:11px;padding:6px 9px}
+  .mute::after{content:'';position:absolute;inset:-10px -8px}
+  .calm-b{padding:12px 16px}
+  /* 우울: 이불 속 휴대폰 화면을 크게 */
+  .bed-stage{width:max(100vw,250svh);translate:-48.9% -50%}
+  @keyframes bfall{33%{translate:-48.9% calc(-50% + 6px)}66%{translate:calc(-48.9% - 4px) -50%}}
+}
